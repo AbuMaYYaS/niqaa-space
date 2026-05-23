@@ -13,4 +13,4 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build
-        run: swift build -c release --product NiqaaSpace
+        run: swift build -c release --product Niqaa

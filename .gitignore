@@ -1,6 +1,7 @@
 .DS_Store
 .build/
 dist/
+share/
 Support/AppIcon.icns
 Support/AppIcon.iconset/
 *.xcuserstate

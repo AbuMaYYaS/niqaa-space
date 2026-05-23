@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
-DMG_PATH="$DIST_DIR/NiqaaSpace.dmg"
+DMG_PATH="$DIST_DIR/Niqaa.dmg"
 
 if [ -z "${DEVELOPER_ID_APPLICATION:-}" ]; then
   echo "Missing DEVELOPER_ID_APPLICATION, for example: Developer ID Application: Name (TEAMID)" >&2

@@ -1,17 +1,4 @@
-# App Store Notes / ملاحظات App Store
-
-## English
-
-The current open-source build is intended for direct distribution outside the Mac App Store after Developer ID signing and notarization.
-
-For a Mac App Store version, the app should be adjusted:
-
-- Enable App Sandbox.
-- Remove administrator cleanup.
-- Make `/Library/Updates` review-only or remove it.
-- Use user-selected folders and security-scoped bookmarks for persistent access.
-- Avoid broad automatic scanning outside the app container unless the user grants access.
-- Keep notification reminders optional.
+# ملاحظات App Store / App Store Notes
 
 ## العربية
 
@@ -25,3 +12,16 @@ For a Mac App Store version, the app should be adjusted:
 - استخدام مجلدات يختارها المستخدم وsecurity-scoped bookmarks للوصول المستمر.
 - تجنب الفحص الواسع خارج حاوية التطبيق إلا بعد إذن واضح من المستخدم.
 - إبقاء تنبيهات الأذكار اختيارية.
+
+## English
+
+The current open-source build is intended for direct distribution outside the Mac App Store after Developer ID signing and notarization.
+
+For a Mac App Store version, the app should be adjusted:
+
+- Enable App Sandbox.
+- Remove administrator cleanup.
+- Make `/Library/Updates` review-only or remove it.
+- Use user-selected folders and security-scoped bookmarks for persistent access.
+- Avoid broad automatic scanning outside the app container unless the user grants access.
+- Keep notification reminders optional.

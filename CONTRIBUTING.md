@@ -1,21 +1,5 @@
 # Contributing / المساهمة
 
-## English
-
-Contributions are welcome.
-
-Before opening a pull request:
-
-1. Keep the app safe by default.
-2. Do not add analytics or network tracking.
-3. Document any new cleanup category.
-4. Explain what files the category can touch.
-5. Run:
-
-```bash
-swift build -c release --product NiqaaSpace
-```
-
 ## العربية
 
 المساهمات مرحب بها.
@@ -29,5 +13,21 @@ swift build -c release --product NiqaaSpace
 5. شغل:
 
 ```bash
-swift build -c release --product NiqaaSpace
+swift build -c release --product Niqaa
+```
+
+## English
+
+Contributions are welcome.
+
+Before opening a pull request:
+
+1. Keep the app safe by default.
+2. Do not add analytics or network tracking.
+3. Document any new cleanup category.
+4. Explain what files the category can touch.
+5. Run:
+
+```bash
+swift build -c release --product Niqaa
 ```

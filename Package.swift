@@ -3,17 +3,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "NiqaaSpace",
+    name: "Niqaa",
     platforms: [
         .macOS(.v13)
     ],
     products: [
-        .executable(name: "NiqaaSpace", targets: ["NiqaaSpace"])
+        .executable(name: "Niqaa", targets: ["Niqaa"])
     ],
     targets: [
         .executableTarget(
-            name: "NiqaaSpace",
-            path: "Sources/NiqaaSpace"
+            name: "Niqaa",
+            path: "Sources/Niqaa"
         )
     ]
 )

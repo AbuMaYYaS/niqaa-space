@@ -1,7 +1,7 @@
 import AppKit
 
 @main
-struct NiqaaSpaceMain {
+struct NiqaaMain {
     @MainActor private static var appDelegate: AppDelegate?
 
     @MainActor
@@ -24,7 +24,7 @@ struct NiqaaSpaceMain {
         let engine = CleanerEngine()
         let results = engine.scanAll()
 
-        print("Niqaa Space scan summary")
+        print("Niqaa scan summary")
         print("Available: \(engine.availableDiskSpace().map(ByteFormat.string) ?? "unknown")")
         for result in results {
             print("\(result.category.id.rawValue): \(ByteFormat.string(result.bytes)) / \(result.itemCount) items")

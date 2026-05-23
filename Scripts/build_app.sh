@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PRODUCT_NAME="NiqaaSpace"
-APP_NAME="Niqaa Space"
+PRODUCT_NAME="Niqaa"
+APP_NAME="Niqaa"
 DIST_DIR="$ROOT_DIR/dist"
 APP_PATH="$DIST_DIR/$APP_NAME.app"
 DMG_STAGING_DIR="$DIST_DIR/dmg-root"
@@ -19,7 +19,7 @@ BUILD_DIR="$(swift build -c release --show-bin-path)"
 swift "$ROOT_DIR/Scripts/make_icon.swift" "$ICONSET_PATH"
 iconutil -c icns "$ICONSET_PATH" -o "$ICON_PATH"
 
-rm -rf "$APP_PATH"
+rm -rf "$APP_PATH" "$DIST_DIR/Niqaa Space.app" "$DIST_DIR/Niqaa Space 2.app"
 mkdir -p "$APP_PATH/Contents/MacOS" "$APP_PATH/Contents/Resources"
 
 cp "$BUILD_DIR/$PRODUCT_NAME" "$APP_PATH/Contents/MacOS/$PRODUCT_NAME"
@@ -35,8 +35,12 @@ if command -v codesign >/dev/null 2>&1; then
   fi
 fi
 
-rm -f "$DIST_DIR/NiqaaSpace-macOS.zip" "$DIST_DIR/NiqaaSpace.dmg"
-COPYFILE_DISABLE=1 ditto --norsrc --noextattr -c -k --keepParent "$APP_PATH" "$DIST_DIR/NiqaaSpace-macOS.zip"
+rm -f \
+  "$DIST_DIR/Niqaa-macOS.zip" \
+  "$DIST_DIR/Niqaa.dmg" \
+  "$DIST_DIR/NiqaaSpace-macOS.zip" \
+  "$DIST_DIR/NiqaaSpace.dmg"
+COPYFILE_DISABLE=1 ditto --norsrc --noextattr -c -k --keepParent "$APP_PATH" "$DIST_DIR/Niqaa-macOS.zip"
 
 if command -v hdiutil >/dev/null 2>&1; then
   rm -rf "$DMG_STAGING_DIR"
@@ -48,12 +52,12 @@ if command -v hdiutil >/dev/null 2>&1; then
     -srcfolder "$DMG_STAGING_DIR" \
     -ov \
     -format UDZO \
-    "$DIST_DIR/NiqaaSpace.dmg" >/dev/null
+    "$DIST_DIR/Niqaa.dmg" >/dev/null
   rm -rf "$DMG_STAGING_DIR"
 fi
 
 echo "Built: $APP_PATH"
-echo "ZIP:   $DIST_DIR/NiqaaSpace-macOS.zip"
-if [ -f "$DIST_DIR/NiqaaSpace.dmg" ]; then
-  echo "DMG:   $DIST_DIR/NiqaaSpace.dmg"
+echo "ZIP:   $DIST_DIR/Niqaa-macOS.zip"
+if [ -f "$DIST_DIR/Niqaa.dmg" ]; then
+  echo "DMG:   $DIST_DIR/Niqaa.dmg"
 fi

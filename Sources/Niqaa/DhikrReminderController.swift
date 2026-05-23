@@ -167,7 +167,7 @@ final class DhikrReminderController: NSObject, UNUserNotificationCenterDelegate,
         }
 
         let content = UNMutableNotificationContent()
-        content.title = language.isArabic ? "نقاء المساحة · ذكر" : "Niqaa Space · Dhikr"
+        content.title = language.isArabic ? "نقاء · ذكر" : "Niqaa · Dhikr"
         content.body = body
         content.sound = .default
 

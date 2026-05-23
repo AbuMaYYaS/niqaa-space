@@ -84,7 +84,7 @@ enum L10n {
         "cleanupMode.moveToTrash.help": "Selected items are moved to your Trash when macOS allows it. Emptying Trash remains your choice.",
         "cleanupMode.permanentDelete.help": "Selected items are removed immediately. This cannot be undone from Trash.",
         "disclaimerTitle": "Disclaimer",
-        "disclaimerBody": "Niqaa Space changes local files only after your confirmation. Review the preview and exclusions before cleaning. Permanent delete cannot be undone.",
+        "disclaimerBody": "Niqaa changes local files only after your confirmation. Review the preview and exclusions before cleaning. Permanent delete cannot be undone.",
         "dhikr": "Dhikr",
         "showDhikr": "Show dhikr ticker",
         "dhikrReminder": "Show dhikr reminder notifications",
@@ -161,7 +161,7 @@ enum L10n {
         "category.installers.subtitle": "DMG, PKG, MPKG, and IPSW files sitting in Downloads.",
         "category.systemUpdates.title": "System update leftovers",
         "category.systemUpdates.subtitle": "Downloaded macOS update leftovers in /Library/Updates. Off by default and requires admin access.",
-        "about.title": "Niqaa Space",
+        "about.title": "Niqaa",
         "about.body": "Built for bilingual macOS cleanup from the menu bar.",
         "error.generic": "Some files could not be processed because macOS denied access or they are in use."
     ]
@@ -210,7 +210,7 @@ enum L10n {
         "cleanupMode.moveToTrash.help": "يتم نقل العناصر المحددة إلى سلة المستخدم عندما يسمح macOS، ويمكنك تفريغ السلة لاحقًا بنفسك.",
         "cleanupMode.permanentDelete.help": "يتم حذف العناصر المحددة فورًا، ولا يمكن استرجاعها من السلة.",
         "disclaimerTitle": "إخلاء مسؤولية",
-        "disclaimerBody": "نقاء المساحة يغيّر ملفات محلية بعد موافقتك فقط. راجع المعاينة والاستثناءات قبل التنظيف. الحذف النهائي لا يمكن التراجع عنه.",
+        "disclaimerBody": "نقاء يغيّر ملفات محلية بعد موافقتك فقط. راجع المعاينة والاستثناءات قبل التنظيف. الحذف النهائي لا يمكن التراجع عنه.",
         "dhikr": "الأذكار",
         "showDhikr": "إظهار شريط الأذكار",
         "dhikrReminder": "إظهار تنبيهات الأذكار",
@@ -287,7 +287,7 @@ enum L10n {
         "category.installers.subtitle": "ملفات DMG وPKG وMPKG وIPSW الموجودة في التنزيلات.",
         "category.systemUpdates.title": "بقايا تحديثات النظام",
         "category.systemUpdates.subtitle": "بقايا تحديثات macOS المحمّلة في /Library/Updates. غير مفعّلة افتراضيًا وتحتاج صلاحية مدير.",
-        "about.title": "Niqaa Space",
+        "about.title": "Niqaa",
         "about.body": "تطبيق macOS ثنائي اللغة للتنظيف من البار العلوي.",
         "error.generic": "تعذر التعامل مع بعض الملفات لأن macOS منع الوصول أو لأنها قيد الاستخدام."
     ]

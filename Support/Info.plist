@@ -5,9 +5,9 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>Niqaa Space</string>
+    <string>Niqaa</string>
     <key>CFBundleExecutable</key>
-    <string>NiqaaSpace</string>
+    <string>Niqaa</string>
     <key>CFBundleIdentifier</key>
     <string>com.iml7x.niqaaspace</string>
     <key>CFBundleIconFile</key>
@@ -15,7 +15,7 @@
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Niqaa Space</string>
+    <string>Niqaa</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -27,7 +27,7 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSDownloadsFolderUsageDescription</key>
-    <string>Niqaa Space scans installer leftovers in Downloads only when you choose that category.</string>
+    <string>Niqaa scans installer leftovers in Downloads only when you choose that category.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>

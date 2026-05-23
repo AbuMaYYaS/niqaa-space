@@ -353,7 +353,7 @@ final class CleanerViewModel: ObservableObject {
             }
 
             let content = UNMutableNotificationContent()
-            content.title = isArabic ? "نقاء المساحة · تجربة الأذكار" : "Niqaa Space · Dhikr Test"
+            content.title = isArabic ? "نقاء · تجربة الأذكار" : "Niqaa · Dhikr Test"
             content.body = body
             content.sound = .default
 
@@ -402,7 +402,7 @@ final class CleanerViewModel: ObservableObject {
         guard let entry = history.first else { return }
 
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "Niqaa-Space-Report.md"
+        panel.nameFieldStringValue = "Niqaa-Report.md"
         panel.allowedContentTypes = [.plainText]
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
@@ -454,7 +454,7 @@ final class CleanerViewModel: ObservableObject {
         }
 
         return """
-        # Niqaa Space Report
+        # Niqaa Report
 
         Date: \(entry.date.formatted(date: .abbreviated, time: .shortened))
         Freed: \(ByteFormat.string(entry.bytesFreed))
@@ -1089,7 +1089,7 @@ private struct DhikrTicker: View {
                     ZStack(alignment: language.isArabic ? .trailing : .leading) {
                         Text(currentText)
                             .id(index)
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                             .transition(
@@ -1105,7 +1105,7 @@ private struct DhikrTicker: View {
                         .foregroundStyle(.teal)
                 }
                 .padding(.horizontal, 10)
-                .frame(height: 30)
+                .frame(height: 36)
                 .background(
                     Capsule(style: .continuous)
                         .fill(Color.teal.opacity(0.10))

@@ -1,110 +1,16 @@
-# Niqaa Space
+# Niqaa / نقاء
 
-**Niqaa Space** is a lightweight macOS menu bar utility for reviewing and safely cleaning reclaimable space. It supports Arabic and English, includes optional dhikr reminders, and is designed to be transparent about what it can access and what it changes.
+**نقاء** تطبيق خفيف للـ macOS يعمل من شريط القوائم، يساعدك على مراجعة وتنظيف الكاش والملفات المؤقتة وبقايا البرامج بأمان ووضوح. التطبيق يدعم العربية والإنجليزية، ويفصل بين المساحة **المكتشفة** والمساحة **الموفرة فعليًا** بعد التنظيف.
 
-Arabic name: **نقاء المساحة**  
-Meaning: clean, clear space.
+الاسم العربي: **نقاء**
+المعنى: الصفاء، النظافة، والوضوح.
+الاسم الإنجليزي: **Niqaa**
 
-Developer: **ماجد السعدي**  
+المطور: **ماجد السعدي**
 X: [iMl7x](https://x.com/iMl7x)  
-Copyright: جميع الحقوق محفوظة © 2026
-
-## English
-
-### What It Does
-
-- Scans real local cache and temporary-file locations.
-- Shows discovered reclaimable space before cleanup.
-- Separates **Discovered** space from **Actually saved** space.
-- Lets the user choose between **Move to Trash** and **Delete permanently**.
-- Uses **Move to Trash** as the default cleanup mode where macOS allows it.
-- Records cleanup history with before/after disk-space details.
-- Shows a preview of large cleanup candidates before action.
-- Blocks browser/Xcode/Mail cleanup while those apps are running.
-- Supports an exclusion list for files or folders that must never be touched.
-- Includes optional macOS dhikr notifications and an in-app dhikr ticker.
-
-### Cleanup Categories
-
-Niqaa Space currently reviews these categories:
-
-- User caches
-- Temporary files
-- User logs
-- App Store cache
-- Safari, Chrome, Edge, Arc, Brave, and Firefox cache locations
-- Crash reports
-- Xcode DerivedData and module cache
-- Developer caches including npm, pnpm, Yarn, SwiftPM, CocoaPods, Gradle, Rust, Composer, and pip
-- Homebrew package-manager caches
-- iPhone local backups and iOS update files
-- Mail downloads
-- User Trash
-- Installer leftovers such as `.dmg`, `.pkg`, `.mpkg`, and `.ipsw`
-- macOS update leftovers in `/Library/Updates`
-
-### Safety Model
-
-Niqaa Space is designed to be conservative:
-
-- Safe categories focus on rebuildable cache, log, and temporary files.
-- Review categories are off by default.
-- Sensitive categories should be previewed before cleanup.
-- Permanent delete is optional and must be chosen explicitly.
-- User Trash and administrator cleanup are skipped unless permanent delete mode is selected.
-- Running apps are detected and protected from cleanup.
-- The app never cleans Documents, Desktop, Pictures, or iCloud Drive by default.
-- The app does not upload file names, paths, scan results, or cleanup history.
-
-### Disclaimer
-
-Niqaa Space changes local files only after user confirmation. Users should review the preview and exclusion list before cleaning. Permanent delete cannot be undone from Trash.
-
-### Permissions
-
-The app may access local files only to scan and clean selected categories. It can request:
-
-- **Notification permission** for optional dhikr reminders.
-- **Files and folders permission** when macOS requires access to a location.
-- **Administrator permission** only for the system-update category in `/Library/Updates`.
-
-For a public App Store version, the system-update/admin path should be removed or converted to review-only because Mac App Store apps are expected to use sandboxed access.
-
-### Build
-
-```bash
-./Scripts/build_app.sh
-```
-
-Outputs:
-
-- `dist/Niqaa Space.app`
-- `dist/NiqaaSpace-macOS.zip`
-- `dist/NiqaaSpace.dmg`
-
-### Run From Source
-
-```bash
-./Scripts/run_dev.sh
-```
-
-### Developer ID Notarization
-
-For sharing outside the Mac App Store without Gatekeeper friction:
-
-```bash
-DEVELOPER_ID_APPLICATION="Developer ID Application: Your Name (TEAMID)" \
-NOTARY_KEYCHAIN_PROFILE="notary-profile" \
-./Scripts/sign_and_notarize.sh
-```
-
-You can also use `APPLE_ID`, `APP_SPECIFIC_PASSWORD`, and `TEAM_ID` instead of a keychain profile.
+الحقوق: جميع الحقوق محفوظة © 2026
 
 ## العربية
-
-### ما هو نقاء المساحة؟
-
-**نقاء المساحة** تطبيق خفيف للـ macOS يعمل من شريط القوائم، يساعدك على مراجعة وتنظيف المساحات القابلة للاسترجاع بأمان ووضوح. التطبيق يدعم العربية والإنجليزية، ويفصل بين المساحة **المكتشفة** والمساحة **الموفرة فعليًا** بعد التنظيف.
 
 ### ماذا يفعل؟
 
@@ -150,7 +56,7 @@ You can also use `APPLE_ID`, `APP_SPECIFIC_PASSWORD`, and `TEAM_ID` instead of a
 
 ### إخلاء المسؤولية
 
-نقاء المساحة يغيّر ملفات محلية بعد موافقة المستخدم فقط. يجب مراجعة المعاينة وقائمة الاستثناءات قبل التنظيف. الحذف النهائي لا يمكن التراجع عنه من سلة المهملات.
+نقاء يغيّر ملفات محلية بعد موافقة المستخدم فقط. يجب مراجعة المعاينة وقائمة الاستثناءات قبل التنظيف. الحذف النهائي لا يمكن التراجع عنه من سلة المهملات.
 
 ### الصلاحيات
 
@@ -170,15 +76,111 @@ You can also use `APPLE_ID`, `APP_SPECIFIC_PASSWORD`, and `TEAM_ID` instead of a
 
 النواتج:
 
-- `dist/Niqaa Space.app`
-- `dist/NiqaaSpace-macOS.zip`
-- `dist/NiqaaSpace.dmg`
+- `dist/Niqaa.app`
+- `dist/Niqaa-macOS.zip`
+- `dist/Niqaa.dmg`
 
 ### التشغيل من المصدر
 
 ```bash
 ./Scripts/run_dev.sh
 ```
+
+## English
+
+**Niqaa** is a lightweight macOS menu bar utility for reviewing and safely cleaning reclaimable space. It supports Arabic and English, includes optional dhikr reminders, and is designed to be transparent about what it can access and what it changes.
+
+Arabic name: **نقاء**
+Meaning: purity, cleanliness, and clarity.
+
+### What It Does
+
+- Scans real local cache and temporary-file locations.
+- Shows discovered reclaimable space before cleanup.
+- Separates **Discovered** space from **Actually saved** space.
+- Lets the user choose between **Move to Trash** and **Delete permanently**.
+- Uses **Move to Trash** as the default cleanup mode where macOS allows it.
+- Records cleanup history with before/after disk-space details.
+- Shows a preview of large cleanup candidates before action.
+- Blocks browser/Xcode/Mail cleanup while those apps are running.
+- Supports an exclusion list for files or folders that must never be touched.
+- Includes optional macOS dhikr notifications and an in-app dhikr ticker.
+
+### Cleanup Categories
+
+Niqaa currently reviews these categories:
+
+- User caches
+- Temporary files
+- User logs
+- App Store cache
+- Safari, Chrome, Edge, Arc, Brave, and Firefox cache locations
+- Crash reports
+- Xcode DerivedData and module cache
+- Developer caches including npm, pnpm, Yarn, SwiftPM, CocoaPods, Gradle, Rust, Composer, and pip
+- Homebrew package-manager caches
+- iPhone local backups and iOS update files
+- Mail downloads
+- User Trash
+- Installer leftovers such as `.dmg`, `.pkg`, `.mpkg`, and `.ipsw`
+- macOS update leftovers in `/Library/Updates`
+
+### Safety Model
+
+Niqaa is designed to be conservative:
+
+- Safe categories focus on rebuildable cache, log, and temporary files.
+- Review categories are off by default.
+- Sensitive categories should be previewed before cleanup.
+- Permanent delete is optional and must be chosen explicitly.
+- User Trash and administrator cleanup are skipped unless permanent delete mode is selected.
+- Running apps are detected and protected from cleanup.
+- The app never cleans Documents, Desktop, Pictures, or iCloud Drive by default.
+- The app does not upload file names, paths, scan results, or cleanup history.
+
+### Disclaimer
+
+Niqaa changes local files only after user confirmation. Users should review the preview and exclusion list before cleaning. Permanent delete cannot be undone from Trash.
+
+### Permissions
+
+The app may access local files only to scan and clean selected categories. It can request:
+
+- **Notification permission** for optional dhikr reminders.
+- **Files and folders permission** when macOS requires access to a location.
+- **Administrator permission** only for the system-update category in `/Library/Updates`.
+
+For a public App Store version, the system-update/admin path should be removed or converted to review-only because Mac App Store apps are expected to use sandboxed access.
+
+### Build
+
+```bash
+./Scripts/build_app.sh
+```
+
+Outputs:
+
+- `dist/Niqaa.app`
+- `dist/Niqaa-macOS.zip`
+- `dist/Niqaa.dmg`
+
+### Run From Source
+
+```bash
+./Scripts/run_dev.sh
+```
+
+### Developer ID Notarization
+
+For sharing outside the Mac App Store without Gatekeeper friction:
+
+```bash
+DEVELOPER_ID_APPLICATION="Developer ID Application: Your Name (TEAMID)" \
+NOTARY_KEYCHAIN_PROFILE="notary-profile" \
+./Scripts/sign_and_notarize.sh
+```
+
+You can also use `APPLE_ID`, `APP_SPECIFIC_PASSWORD`, and `TEAM_ID` instead of a keychain profile.
 
 ## License
 

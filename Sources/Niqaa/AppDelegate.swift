@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 enum AppInfo {
-    static let displayName = "Niqaa Space"
+    static let displayName = "Niqaa"
     static let developerName = "ماجد السعدي"
     static let copyright = "جميع الحقوق محفوظة © 2026"
     static let bundleIdentifier = "com.iml7x.niqaaspace"
