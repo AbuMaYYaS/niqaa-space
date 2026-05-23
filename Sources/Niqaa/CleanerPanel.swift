@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import ServiceManagement
 import SwiftUI
 import UniformTypeIdentifiers
@@ -1089,7 +1090,7 @@ private struct DhikrTicker: View {
                     ZStack(alignment: language.isArabic ? .trailing : .leading) {
                         Text(currentText)
                             .id(index)
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .font(DhikrFont.preferred(size: 17))
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                             .transition(
@@ -1155,6 +1156,39 @@ private struct DhikrTicker: View {
     private func randomNextIndex() -> Int {
         let next = rotator.next()
         return DhikrLibrary.entries.firstIndex { $0.arabic == next.arabic } ?? ((index + 1) % DhikrLibrary.entries.count)
+    }
+}
+
+@MainActor
+private enum DhikrFont {
+    static let postScriptName = "thmanyahserifdisplay-Medium"
+    private static let bundledFileName = "thmanyahserifdisplay-Medium"
+    private static let bundledFileExtension = "otf"
+    private static var didRegisterBundledFont = false
+
+    static func preferred(size: CGFloat) -> Font {
+        registerBundledFontIfAvailable()
+
+        if NSFont(name: postScriptName, size: size) != nil {
+            return .custom(postScriptName, size: size)
+        }
+
+        return .system(size: size, weight: .semibold, design: .rounded)
+    }
+
+    private static func registerBundledFontIfAvailable() {
+        guard !didRegisterBundledFont else { return }
+        didRegisterBundledFont = true
+
+        guard let fontURL = Bundle.main.url(
+            forResource: bundledFileName,
+            withExtension: bundledFileExtension,
+            subdirectory: "Fonts"
+        ) else {
+            return
+        }
+
+        CTFontManagerRegisterFontsForURL(fontURL as CFURL, .process, nil)
     }
 }
 

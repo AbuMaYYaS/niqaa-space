@@ -10,6 +10,8 @@ DMG_STAGING_DIR="$DIST_DIR/dmg-root"
 INFO_PLIST="$ROOT_DIR/Support/Info.plist"
 ICONSET_PATH="$ROOT_DIR/Support/AppIcon.iconset"
 ICON_PATH="$ROOT_DIR/Support/AppIcon.icns"
+DHIKR_FONT_PATH="${NIQAA_DHIKR_FONT_PATH:-$ROOT_DIR/LocalAssets/Fonts/thmanyahserifdisplay-Medium.otf}"
+DHIKR_FONT_NAME="thmanyahserifdisplay-Medium.otf"
 
 cd "$ROOT_DIR"
 
@@ -25,6 +27,12 @@ mkdir -p "$APP_PATH/Contents/MacOS" "$APP_PATH/Contents/Resources"
 cp "$BUILD_DIR/$PRODUCT_NAME" "$APP_PATH/Contents/MacOS/$PRODUCT_NAME"
 cp "$INFO_PLIST" "$APP_PATH/Contents/Info.plist"
 cp "$ICON_PATH" "$APP_PATH/Contents/Resources/AppIcon.icns"
+if [ -f "$DHIKR_FONT_PATH" ]; then
+  mkdir -p "$APP_PATH/Contents/Resources/Fonts"
+  cp "$DHIKR_FONT_PATH" "$APP_PATH/Contents/Resources/Fonts/$DHIKR_FONT_NAME"
+else
+  echo "Optional dhikr font not bundled: $DHIKR_FONT_PATH"
+fi
 chmod +x "$APP_PATH/Contents/MacOS/$PRODUCT_NAME"
 
 if command -v codesign >/dev/null 2>&1; then

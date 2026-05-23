@@ -24,6 +24,7 @@ X: [iMl7x](https://x.com/iMl7x)
 - يمنع تنظيف المتصفح أو Xcode أو Mail إذا كان التطبيق مفتوحًا.
 - يدعم قائمة استثناءات للملفات والمجلدات التي لا تريد لمسها.
 - يحتوي على أذكار داخل التطبيق وتنبيهات أذكار اختيارية من macOS.
+- يستخدم شريط الأذكار خط **Thmanyah Serif Display Medium** عندما يكون مضمّنًا داخل نسخة التطبيق أو مثبتًا على الجهاز، مع الرجوع لخط النظام إذا لم يكن متوفرًا.
 
 ### الأقسام التي يراجعها
 
@@ -80,6 +81,8 @@ X: [iMl7x](https://x.com/iMl7x)
 - `dist/Niqaa-macOS.zip`
 - `dist/Niqaa.dmg`
 
+ملفات الخطوط الخاصة يمكن وضعها محليًا في `LocalAssets/Fonts` قبل البناء. هذا المجلد متجاهل من Git ولا يتم رفعه للمستودع.
+
 ### التشغيل من المصدر
 
 ```bash
@@ -105,6 +108,7 @@ Meaning: purity, cleanliness, and clarity.
 - Blocks browser/Xcode/Mail cleanup while those apps are running.
 - Supports an exclusion list for files or folders that must never be touched.
 - Includes optional macOS dhikr notifications and an in-app dhikr ticker.
+- Uses **Thmanyah Serif Display Medium** for the dhikr ticker when it is bundled in the app or installed on the user's Mac, with a system-font fallback when unavailable.
 
 ### Cleanup Categories
 
@@ -163,6 +167,8 @@ Outputs:
 - `dist/Niqaa.app`
 - `dist/Niqaa-macOS.zip`
 - `dist/Niqaa.dmg`
+
+Private font files can be placed locally in `LocalAssets/Fonts` before building. This directory is ignored by Git and is not committed to the repository.
 
 ### Run From Source
 
