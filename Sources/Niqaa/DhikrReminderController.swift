@@ -17,6 +17,9 @@ enum AppPreferences {
     static let cleanupPreference = "NiqaaSpace.Cleanup.Preference"
     static let lowDiskAlert = "NiqaaSpace.LowDiskAlert"
     static let dhikrSchedule = "NiqaaSpace.Dhikr.Schedule"
+    static let prayerTimesEnabled = "NiqaaSpace.PrayerTimes.Enabled"
+    static let prayerCity = "NiqaaSpace.PrayerTimes.City"
+    static let prayerReminderEnabled = "NiqaaSpace.PrayerTimes.Reminder.Enabled"
 
     static func notifyChanged() {
         NotificationCenter.default.post(name: .niqaaPreferencesChanged, object: nil)

@@ -15,5 +15,6 @@ contextBridge.exposeInMainWorld('api', {
   savePreferences: (prefs) => ipcRenderer.invoke('prefs:save', prefs),
   sendNotification: (title, body) => ipcRenderer.invoke('notify:send', title, body),
   closeWindow: () => ipcRenderer.invoke('window:close'),
+  getPrayerTimes: (cityId) => ipcRenderer.invoke('prayer:getTimes', cityId),
   quitApp: () => ipcRenderer.invoke('app:quit')
 });

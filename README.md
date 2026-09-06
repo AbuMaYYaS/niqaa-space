@@ -23,6 +23,7 @@ X: [iMl7x](https://x.com/iMl7x)
 - **إظهار المساحة في شريط القوائم/المهام**: قراءة المساحة الحرة للقرص مباشرة في شريط النظام بجانب الأيقونة.
 - **اختصار الكيبورد العام**: `Cmd+Shift+N` (ماك) و `Ctrl+Shift+N` (ويندوز) لفتح اللوحة فوراً.
 - **مكتبة أذكار ضخمة (+170 ذكراً ودعاءً)** بالعربية والإنجليزية مع إمكانية النسخ بنقرة واحدة، تصفح يدوي، وجدولة ذكية حسب وقت اليوم (صباح، مساء، نوم، عام).
+- **مواقيت الصلاة الفلكية (اختياري)**: حساب دقيق ومحلي بدون إنترنت لمواقيت الصلوات الخمس والشروق مع عرض الصلاة القادمة والوقت المتبقي، قابل للتفعيل أو التعطيل التام من الإعدادات.
 - **تنبيهات صامتة هادئة**: إشعارات بانر بدون صوت افتراضياً لحماية تركيزك مع إمكانية تفعيل الصوت اختيارياً.
 - **نسخة كاملة ومطابقة 100% لنظام الويندوز (Windows Edition)** في مجلد `windows/` تعمل من صينية النظام (System Tray).
 
@@ -106,6 +107,7 @@ Developer: **Majed Alsaadi** ([@iMl7x](https://x.com/iMl7x))
 - **System Tray & Menu Bar Live Space**: Displays real-time free disk space directly in the menu bar (macOS) and system tray (Windows).
 - **Global Hotkey**: Toggle the app popover instantly from anywhere using `⌘ + ⇧ + N` (macOS) or `Ctrl + Shift + N` (Windows).
 - **Expanded Dhikr Companion (170+ Du'as)**: Authentic Arabic and English adhkar with one-click tap-to-copy, manual next/previous navigation, and smart time-of-day scheduling (Morning, Evening, Night).
+- **Astronomical Prayer Times (Optional)**: 100% offline, accurate astronomical prayer times calculation (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha) with next prayer countdown, completely toggleable from settings.
 - **Silent Notifications**: Clean, quiet banners without sound by default, with an optional sound toggle in settings.
 - **Official Windows Edition**: 100% matched design, functionality, and native Windows cleaner engine located in `windows/`.
 - **Safety First**: Running browsers and active apps are automatically protected from cleanup. Move to Trash is preferred over permanent deletion.

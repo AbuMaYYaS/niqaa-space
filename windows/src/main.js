@@ -2,6 +2,7 @@ const { app, BrowserWindow, Tray, Menu, screen, globalShortcut, ipcMain, shell, 
 const path = require('path');
 const fs = require('fs');
 const CleanerEngineWin = require('./cleanerEngineWin');
+const prayerEngine = require('./prayerTimesWin');
 
 let mainWindow = null;
 let tray = null;
@@ -26,7 +27,10 @@ function loadPreferences() {
     exclusions: [],
     history: [],
     lowDiskAlert: true,
-    dhikrSchedule: 'timeOfDay'
+    dhikrSchedule: 'timeOfDay',
+    prayerTimesEnabled: false,
+    prayerCity: 'riyadh',
+    prayerReminderEnabled: false
   };
 
   try {
@@ -239,6 +243,10 @@ ipcMain.handle('cleaner:getRAM', async () => {
 
 ipcMain.handle('cleaner:optimizeRAM', async () => {
   return engine.optimizeRAM();
+});
+
+ipcMain.handle('prayer:getTimes', async (event, cityId) => {
+  return prayerEngine.getNextPrayer(cityId || currentPrefs.prayerCity);
 });
 
 ipcMain.handle('shell:reveal', async (event, filePath) => {

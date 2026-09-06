@@ -474,6 +474,38 @@ function setupEvents() {
   bindCheckbox('setting-dhikr-enabled', 'dhikrEnabled');
   bindCheckbox('setting-dhikr-reminder', 'dhikrReminderEnabled');
   bindCheckbox('setting-dhikr-sound', 'dhikrSoundEnabled');
+  bindCheckbox('setting-prayer-enabled', 'prayerTimesEnabled');
+  bindCheckbox('setting-prayer-reminder', 'prayerReminderEnabled');
+
+  const prayerEnabledCheckbox = document.getElementById('setting-prayer-enabled');
+  if (prayerEnabledCheckbox) {
+    const cityGroup = document.getElementById('prayer-city-group');
+    if (cityGroup) cityGroup.classList.toggle('hidden', !currentPrefs.prayerTimesEnabled);
+    prayerEnabledCheckbox.addEventListener('change', () => {
+      if (cityGroup) cityGroup.classList.toggle('hidden', !prayerEnabledCheckbox.checked);
+      refreshPrayerTimes();
+    });
+  }
+
+  const citySelect = document.getElementById('setting-prayer-city');
+  if (citySelect) {
+    citySelect.value = currentPrefs.prayerCity || 'riyadh';
+    citySelect.addEventListener('change', async (e) => {
+      currentPrefs.prayerCity = e.target.value;
+      if (window.api) await window.api.savePreferences(currentPrefs);
+      refreshPrayerTimes();
+    });
+  }
+
+  const toggleDetailsBtn = document.getElementById('btn-toggle-prayer-details');
+  if (toggleDetailsBtn) {
+    toggleDetailsBtn.addEventListener('click', () => {
+      showPrayerDetails = !showPrayerDetails;
+      const details = document.getElementById('prayer-details-card');
+      if (details) details.classList.toggle('hidden', !showPrayerDetails);
+      toggleDetailsBtn.textContent = showPrayerDetails ? '▴' : '▾';
+    });
+  }
 
   document.getElementById('setting-cleanup-mode').addEventListener('change', async (e) => {
     currentPrefs.cleanupPreference = e.target.value;
@@ -485,6 +517,38 @@ function setupEvents() {
     updateDhikrDisplay();
     if (window.api) await window.api.savePreferences(currentPrefs);
   });
+}
+
+let showPrayerDetails = false;
+
+async function refreshPrayerTimes() {
+  const strip = document.getElementById('prayer-strip');
+  const details = document.getElementById('prayer-details-card');
+  if (!currentPrefs.prayerTimesEnabled) {
+    if (strip) strip.classList.add('hidden');
+    if (details) details.classList.add('hidden');
+    return;
+  }
+
+  if (window.api && window.api.getPrayerTimes) {
+    const next = await window.api.getPrayerTimes(currentPrefs.prayerCity || 'riyadh');
+    if (next) {
+      if (strip) strip.classList.remove('hidden');
+      const nameEl = document.getElementById('prayer-next-name');
+      const timeEl = document.getElementById('prayer-next-time');
+      if (nameEl) nameEl.textContent = t(`prayer.${next.prayer}`);
+      if (timeEl) timeEl.textContent = next.remainingFormatted;
+
+      if (next.allTimes) {
+        document.getElementById('ptime-fajr').textContent = next.allTimes.fajr;
+        document.getElementById('ptime-sunrise').textContent = next.allTimes.sunrise;
+        document.getElementById('ptime-dhuhr').textContent = next.allTimes.dhuhr;
+        document.getElementById('ptime-asr').textContent = next.allTimes.asr;
+        document.getElementById('ptime-maghrib').textContent = next.allTimes.maghrib;
+        document.getElementById('ptime-isha').textContent = next.allTimes.isha;
+      }
+    }
+  }
 }
 
 // Initial Boot
@@ -509,10 +573,12 @@ async function init() {
   updateDhikrDisplay();
   startDhikrTimer();
   refreshRAM();
+  refreshPrayerTimes();
   performScan();
 
-  // Periodic RAM refresh
+  // Periodic updates
   setInterval(refreshRAM, 5000);
+  setInterval(refreshPrayerTimes, 30000);
 }
 
 window.addEventListener('DOMContentLoaded', init);

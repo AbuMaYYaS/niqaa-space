@@ -71,6 +71,26 @@
     <main class="panel-content">
       <!-- TAB 1: CLEAN -->
       <section id="tab-clean" class="tab-view active">
+        <!-- Optional Prayer Strip -->
+        <div id="prayer-strip" class="prayer-strip hidden">
+          <div class="prayer-info">
+            <span class="prayer-icon">🕌</span>
+            <span class="prayer-title"><span data-i18n="nextPrayer">الصلاة القادمة</span>: <span id="prayer-next-name">--</span></span>
+            <span class="prayer-countdown"><span data-i18n="in">بعد</span> <span id="prayer-next-time">--:--</span></span>
+          </div>
+          <button id="btn-toggle-prayer-details" class="ticker-btn" title="عرض أوقات اليوم">▾</button>
+        </div>
+        <div id="prayer-details-card" class="prayer-details-card hidden">
+          <div class="prayer-grid">
+            <div class="prayer-cell"><span class="p-name" data-i18n="prayer.fajr">الفجر</span><span id="ptime-fajr" class="p-time">--:--</span></div>
+            <div class="prayer-cell"><span class="p-name" data-i18n="prayer.sunrise">الشروق</span><span id="ptime-sunrise" class="p-time">--:--</span></div>
+            <div class="prayer-cell"><span class="p-name" data-i18n="prayer.dhuhr">الظهر</span><span id="ptime-dhuhr" class="p-time">--:--</span></div>
+            <div class="prayer-cell"><span class="p-name" data-i18n="prayer.asr">العصر</span><span id="ptime-asr" class="p-time">--:--</span></div>
+            <div class="prayer-cell"><span class="p-name" data-i18n="prayer.maghrib">المغرب</span><span id="ptime-maghrib" class="p-time">--:--</span></div>
+            <div class="prayer-cell"><span class="p-name" data-i18n="prayer.isha">العشاء</span><span id="ptime-isha" class="p-time">--:--</span></div>
+          </div>
+        </div>
+
         <!-- Stats summary strip -->
         <div class="stats-strip">
           <div class="stat-box">
@@ -219,6 +239,41 @@
             <div class="setting-row">
               <span data-i18n="dhikrReminderEvery">تذكير كل (دقائق)</span>
               <input type="number" id="setting-dhikr-minutes" min="1" max="60" value="5" class="num-input">
+            </div>
+          </div>
+
+          <!-- Prayer Times Settings -->
+          <div class="settings-group">
+            <h4 class="settings-group-title" data-i18n="prayerTimes">مواقيت الصلاة</h4>
+            <div class="setting-row">
+              <span data-i18n="showPrayerTimes">إظهار مواقيت الصلاة (اختياري)</span>
+              <input type="checkbox" id="setting-prayer-enabled">
+            </div>
+            <div id="prayer-city-group" class="hidden">
+              <div class="setting-row" style="margin-top: 6px;">
+                <span data-i18n="prayerCity">المدينة</span>
+                <select id="setting-prayer-city" class="select-picker">
+                  <option value="makkah">مكة المكرمة (Makkah)</option>
+                  <option value="madinah">المدينة المنورة (Madinah)</option>
+                  <option value="riyadh" selected>الرياض (Riyadh)</option>
+                  <option value="jeddah">جدة (Jeddah)</option>
+                  <option value="dammam">الدمام (Dammam)</option>
+                  <option value="cairo">القاهرة (Cairo)</option>
+                  <option value="dubai">دبي (Dubai)</option>
+                  <option value="kuwait">الكويت (Kuwait)</option>
+                  <option value="doha">الدوحة (Doha)</option>
+                  <option value="muscat">مسقط (Muscat)</option>
+                  <option value="manama">المنامة (Manama)</option>
+                  <option value="amman">عمّان (Amman)</option>
+                  <option value="istanbul">إسطنبول (Istanbul)</option>
+                  <option value="london">لندن (London)</option>
+                  <option value="newyork">نيويورك (New York)</option>
+                </select>
+              </div>
+              <div class="setting-row" style="margin-top: 6px;">
+                <span data-i18n="prayerReminder">تنبيه عند دخول وقت الصلاة</span>
+                <input type="checkbox" id="setting-prayer-reminder">
+              </div>
             </div>
           </div>
 

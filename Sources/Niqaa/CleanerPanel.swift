@@ -67,6 +67,12 @@ final class CleanerViewModel: ObservableObject {
     @Published var globalHotkeyEnabled = true
     @Published var lowDiskAlertEnabled = true
     @Published var dhikrScheduleMode: String = "timeOfDay"
+    @Published var prayerTimesEnabled = false
+    @Published var selectedCityId = "riyadh"
+    @Published var prayerReminderEnabled = false
+    @Published var nextPrayerName: PrayerName?
+    @Published var nextPrayerTime: Date?
+    @Published var nextPrayerRemaining: String = ""
     @Published var memoryUsage: MemoryUsage?
     @Published var isPurgingMemory = false
     @Published var notificationStatusKey = "notificationStatus.unknown"
@@ -96,6 +102,9 @@ final class CleanerViewModel: ObservableObject {
         globalHotkeyEnabled = defaults.object(forKey: AppPreferences.globalHotkeyEnabled) as? Bool ?? true
         lowDiskAlertEnabled = defaults.object(forKey: AppPreferences.lowDiskAlert) as? Bool ?? true
         dhikrScheduleMode = defaults.string(forKey: AppPreferences.dhikrSchedule) ?? "timeOfDay"
+        prayerTimesEnabled = defaults.bool(forKey: AppPreferences.prayerTimesEnabled)
+        selectedCityId = defaults.string(forKey: AppPreferences.prayerCity) ?? "riyadh"
+        prayerReminderEnabled = defaults.bool(forKey: AppPreferences.prayerReminderEnabled)
         autoScanAtLaunch = defaults.object(forKey: AppPreferences.autoScan) as? Bool ?? false
         cleanupPreference = defaults.string(forKey: AppPreferences.cleanupPreference)
             .flatMap(CleanupPreference.init(rawValue:)) ?? .moveToTrash
@@ -103,6 +112,7 @@ final class CleanerViewModel: ObservableObject {
         refreshDiskSpace()
         refreshNotificationStatus()
         refreshMemory()
+        updatePrayerTimes()
 
         if autoScanAtLaunch {
             Task { scan() }
@@ -309,6 +319,42 @@ final class CleanerViewModel: ObservableObject {
                 self.isPurgingMemory = false
             }
         }
+    }
+
+    func setPrayerTimesEnabled(_ enabled: Bool) {
+        prayerTimesEnabled = enabled
+        defaults.set(enabled, forKey: AppPreferences.prayerTimesEnabled)
+        AppPreferences.notifyChanged()
+        updatePrayerTimes()
+    }
+
+    func setSelectedCity(_ cityId: String) {
+        selectedCityId = cityId
+        defaults.set(cityId, forKey: AppPreferences.prayerCity)
+        AppPreferences.notifyChanged()
+        updatePrayerTimes()
+    }
+
+    func setPrayerReminderEnabled(_ enabled: Bool) {
+        prayerReminderEnabled = enabled
+        defaults.set(enabled, forKey: AppPreferences.prayerReminderEnabled)
+        AppPreferences.notifyChanged()
+    }
+
+    func updatePrayerTimes() {
+        guard prayerTimesEnabled else { return }
+        let city = PrayerCity.city(byId: selectedCityId)
+        if let next = PrayerTimesEngine.nextPrayer(for: city) {
+            nextPrayerName = next.prayer
+            nextPrayerTime = next.time
+            let hours = Int(next.timeRemaining) / 3600
+            let mins = (Int(next.timeRemaining) % 3600) / 60
+            nextPrayerRemaining = String(format: "%02d:%02d", hours, mins)
+        }
+    }
+
+    var currentCityTimes: PrayerDayTimes {
+        PrayerTimesEngine.calculate(for: PrayerCity.city(byId: selectedCityId))
     }
 
     func refreshDiskSpace() {
@@ -579,6 +625,7 @@ struct CleanerPanel: View {
     @ObservedObject var viewModel: CleanerViewModel
     @State private var showCleanConfirmation = false
     @State private var selectedTab: PanelTab = .clean
+    @State private var showPrayerDetails = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -670,6 +717,7 @@ struct CleanerPanel: View {
 
     private var cleanContent: some View {
         VStack(spacing: 0) {
+            prayerStrip
             summaryBar
             Divider()
             ramStrip
@@ -677,6 +725,64 @@ struct CleanerPanel: View {
             actionBar
             Divider()
             categoryList
+        }
+    }
+
+    @ViewBuilder
+    private var prayerStrip: some View {
+        if viewModel.prayerTimesEnabled, let next = viewModel.nextPrayerName {
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    Image(systemName: "moon.stars.fill")
+                        .foregroundStyle(.teal)
+                        .font(.caption)
+                    Text("\(viewModel.text("nextPrayer")): \(viewModel.text("prayer.\(next.rawValue)"))")
+                        .font(.caption.weight(.medium))
+                    Text("\(viewModel.text("in")) \(viewModel.nextPrayerRemaining)")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.teal)
+                    Spacer()
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            showPrayerDetails.toggle()
+                        }
+                    } label: {
+                        Image(systemName: showPrayerDetails ? "chevron.up" : "chevron.down")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+                .background(Color.teal.opacity(0.08))
+
+                if showPrayerDetails {
+                    let times = viewModel.currentCityTimes
+                    HStack(spacing: 12) {
+                        prayerTimeCell(name: "fajr", date: times.fajr)
+                        prayerTimeCell(name: "sunrise", date: times.sunrise)
+                        prayerTimeCell(name: "dhuhr", date: times.dhuhr)
+                        prayerTimeCell(name: "asr", date: times.asr)
+                        prayerTimeCell(name: "maghrib", date: times.maghrib)
+                        prayerTimeCell(name: "isha", date: times.isha)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .background(Color.teal.opacity(0.04))
+                }
+                Divider()
+            }
+        }
+    }
+
+    private func prayerTimeCell(name: String, date: Date) -> some View {
+        VStack(spacing: 2) {
+            Text(viewModel.text("prayer.\(name)"))
+                .font(.system(size: 9))
+                .foregroundStyle(.secondary)
+            Text(date.formatted(date: .omitted, time: .shortened))
+                .font(.system(size: 9.5, weight: .semibold))
         }
     }
 
@@ -1104,6 +1210,20 @@ struct CleanerPanel: View {
                     .disabled(!viewModel.dhikrReminderEnabled)
                 }
 
+                SettingsSection(title: viewModel.text("prayerTimes")) {
+                    Toggle(viewModel.text("showPrayerTimes"), isOn: prayerTimesBinding)
+
+                    if viewModel.prayerTimesEnabled {
+                        Picker(viewModel.text("prayerCity"), selection: selectedCityBinding) {
+                            ForEach(PrayerCity.all) { city in
+                                Text(viewModel.language.isArabic ? city.nameAr : city.nameEn).tag(city.id)
+                            }
+                        }
+
+                        Toggle(viewModel.text("prayerReminder"), isOn: prayerReminderBinding)
+                    }
+                }
+
                 SettingsSection(title: viewModel.text("exclusions")) {
                     HStack {
                         Button {
@@ -1285,6 +1405,27 @@ struct CleanerPanel: View {
         Binding(
             get: { viewModel.dhikrScheduleMode },
             set: { viewModel.setDhikrScheduleMode($0) }
+        )
+    }
+
+    private var prayerTimesBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.prayerTimesEnabled },
+            set: { viewModel.setPrayerTimesEnabled($0) }
+        )
+    }
+
+    private var selectedCityBinding: Binding<String> {
+        Binding(
+            get: { viewModel.selectedCityId },
+            set: { viewModel.setSelectedCity($0) }
+        )
+    }
+
+    private var prayerReminderBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.prayerReminderEnabled },
+            set: { viewModel.setPrayerReminderEnabled($0) }
         )
     }
 

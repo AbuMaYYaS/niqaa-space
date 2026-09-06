@@ -143,7 +143,19 @@
     "lowDiskAlert": "Low disk space alert (<15GB)",
     "dhikrSchedule": "Dhikr Timing",
     "dhikrSchedule.timeOfDay": "By time of day (Morning/Evening/Night)",
-    "dhikrSchedule.all": "All Dhikr"
+    "dhikrSchedule.all": "All Dhikr",
+    "prayerTimes": "Prayer Times",
+    "showPrayerTimes": "Show prayer times (optional)",
+    "prayerCity": "City",
+    "prayerReminder": "Notify at prayer time",
+    "nextPrayer": "Next prayer",
+    "prayer.fajr": "Fajr",
+    "prayer.sunrise": "Sunrise",
+    "prayer.dhuhr": "Dhuhr",
+    "prayer.asr": "Asr",
+    "prayer.maghrib": "Maghrib",
+    "prayer.isha": "Isha",
+    "in": "in"
   },
   "ar": {
     "app.tagline": "منظف حقيقي وخفيف من شريط المهام لاسترجاع المساحة بأمان.",
@@ -289,6 +301,18 @@
     "lowDiskAlert": "تنبيه عند انخفاض المساحة (<15GB)",
     "dhikrSchedule": "توقيت الأذكار",
     "dhikrSchedule.timeOfDay": "بحسب الوقت (صباح/مساء/نوم)",
-    "dhikrSchedule.all": "جميع الأذكار"
+    "dhikrSchedule.all": "جميع الأذكار",
+    "prayerTimes": "مواقيت الصلاة",
+    "showPrayerTimes": "إظهار مواقيت الصلاة (اختياري)",
+    "prayerCity": "المدينة",
+    "prayerReminder": "تنبيه عند دخول وقت الصلاة",
+    "nextPrayer": "الصلاة القادمة",
+    "prayer.fajr": "الفجر",
+    "prayer.sunrise": "الشروق",
+    "prayer.dhuhr": "الظهر",
+    "prayer.asr": "العصر",
+    "prayer.maghrib": "المغرب",
+    "prayer.isha": "العشاء",
+    "in": "بعد"
   }
 }

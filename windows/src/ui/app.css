@@ -725,3 +725,53 @@ body[dir="ltr"] {
   gap: 10px;
   margin-top: 6px;
 }
+
+/* Prayer Times */
+.prayer-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  background: rgba(48, 209, 88, 0.08);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 11px;
+}
+.prayer-strip.hidden {
+  display: none;
+}
+.prayer-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.prayer-countdown {
+  color: var(--accent-green);
+  font-weight: 600;
+}
+.prayer-details-card {
+  background: rgba(0, 0, 0, 0.25);
+  border-bottom: 1px solid var(--border-color);
+  padding: 8px 12px;
+}
+.prayer-details-card.hidden {
+  display: none;
+}
+.prayer-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.prayer-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.p-name {
+  font-size: 9.5px;
+  color: var(--text-secondary);
+}
+.p-time {
+  font-size: 10px;
+  font-weight: 600;
+}
