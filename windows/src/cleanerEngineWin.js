@@ -468,13 +468,17 @@ class CleanerEngineWin {
     };
   }
 
-  getAvailableDiskSpace() {
+  getDiskSpaceInfo() {
     try {
       if (typeof fs.statfsSync === 'function') {
         const rootPath = process.platform === 'win32' ? (process.env.SystemDrive || 'C:') + '\\' : '/';
         const stats = fs.statfsSync(rootPath);
-        if (stats && stats.bavail !== undefined && stats.bsize !== undefined) {
-          return stats.bavail * stats.bsize;
+        if (stats && stats.blocks && stats.bsize) {
+          const total = stats.blocks * stats.bsize;
+          const free = (stats.bavail !== undefined ? stats.bavail : stats.bfree) * stats.bsize;
+          const used = Math.max(0, total - free);
+          const percentUsed = Math.min(100, Math.max(0, Math.round((used / total) * 100)));
+          return { total, free, used, percentUsed };
         }
       }
     } catch {
@@ -483,18 +487,37 @@ class CleanerEngineWin {
 
     try {
       if (process.platform === 'win32') {
-        const output = execSync('wmic logicaldisk where DeviceID="C:" get FreeSpace', { encoding: 'utf8' });
-        const lines = output.trim().split('\n');
+        const output = execSync('wmic logicaldisk where DeviceID="C:" get FreeSpace,Size', { encoding: 'utf8' });
+        const lines = output.trim().split('\n').map(l => l.trim()).filter(Boolean);
         if (lines.length > 1) {
-          const bytes = parseInt(lines[1].trim(), 10);
-          if (!isNaN(bytes)) return bytes;
+          const parts = lines[1].split(/\s+/);
+          if (parts.length >= 2) {
+            const free = parseInt(parts[0], 10);
+            const total = parseInt(parts[1], 10);
+            if (!isNaN(free) && !isNaN(total) && total > 0) {
+              const used = Math.max(0, total - free);
+              const percentUsed = Math.min(100, Math.max(0, Math.round((used / total) * 100)));
+              return { total, free, used, percentUsed };
+            }
+          }
         }
       }
     } catch {
-      // Fallback or non-windows
+      // Continue to fallback
     }
-    // Fallback: estimate from root
-    return 64 * 1024 * 1024 * 1024; // 64 GB default estimate
+
+    const total = 256 * 1024 * 1024 * 1024;
+    const free = 64 * 1024 * 1024 * 1024;
+    return {
+      total,
+      free,
+      used: total - free,
+      percentUsed: 75
+    };
+  }
+
+  getAvailableDiskSpace() {
+    return this.getDiskSpaceInfo().free;
   }
 
   getRAMUsage() {

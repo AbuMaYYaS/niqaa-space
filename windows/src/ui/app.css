@@ -321,43 +321,56 @@ body[dir="ltr"] {
   color: var(--accent-green);
 }
 
-/* RAM Strip */
-.ram-strip {
+/* System Monitor Strips (Disk & RAM) */
+.system-monitor-container {
+  display: flex;
+  flex-direction: column;
+  background: rgba(10, 132, 255, 0.05);
+  border-bottom: 1px solid var(--border-color);
+}
+.monitor-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 14px;
-  background: rgba(10, 132, 255, 0.08);
-  border-bottom: 1px solid var(--border-color);
+  padding: 5px 14px;
   gap: 8px;
 }
-.ram-info {
+.monitor-strip:not(:last-child) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.monitor-info {
   display: flex;
   align-items: center;
   gap: 5px;
   font-size: 11px;
 }
-.ram-title {
+.monitor-title {
   font-weight: 500;
 }
-.ram-usage {
+.monitor-usage {
   color: var(--text-secondary);
   font-size: 10px;
+  font-weight: 600;
 }
-.ram-bar-wrap {
+.monitor-bar-wrap {
   flex: 1;
   height: 6px;
   background: rgba(255, 255, 255, 0.1);
   border-radius: 3px;
   overflow: hidden;
 }
-.ram-progress {
+.monitor-progress {
   height: 100%;
-  background: var(--accent-blue);
   border-radius: 3px;
-  transition: width 0.3s ease;
+  transition: width 0.3s ease, background-color 0.3s ease;
 }
-.ram-details {
+.disk-progress {
+  background: #30b0c7;
+}
+.ram-progress {
+  background: var(--accent-blue);
+}
+.monitor-details {
   color: var(--text-secondary);
   font-size: 10px;
   font-family: monospace;

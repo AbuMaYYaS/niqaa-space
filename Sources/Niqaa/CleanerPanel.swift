@@ -51,6 +51,7 @@ final class CleanerViewModel: ObservableObject {
     @Published var statusMessageKey = "ready"
     @Published var lastScanDate: Date?
     @Published var availableDiskSpace: Int64?
+    @Published var diskSpaceInfo: DiskSpaceInfo?
     @Published var lastSummary: CleanSummary?
     @Published var previewCategoryID: CategoryID?
     @Published var previewItems: [PreviewItem] = []
@@ -190,11 +191,12 @@ final class CleanerViewModel: ObservableObject {
         let exclusions = Set(excludedPaths)
         Task.detached(priority: .userInitiated) {
             let scanResults = engine.scanAll(excludedPaths: exclusions)
-            let diskSpace = engine.availableDiskSpace()
+            let diskInfo = engine.diskSpaceInfo()
 
             await MainActor.run {
                 self.results = scanResults
-                self.availableDiskSpace = diskSpace
+                self.diskSpaceInfo = diskInfo
+                self.availableDiskSpace = diskInfo?.availableBytes
                 self.lastScanDate = Date()
                 self.isScanning = false
                 self.statusMessageKey = "scanComplete"
@@ -230,19 +232,20 @@ final class CleanerViewModel: ObservableObject {
                 cleanupPreference: cleanupPreference
             )
             let scanResults = engine.scanAll(excludedPaths: exclusions)
-            let diskSpace = engine.availableDiskSpace()
+            let diskInfo = engine.diskSpaceInfo()
 
             await MainActor.run {
                 self.lastSummary = summary
                 self.results = scanResults
-                self.availableDiskSpace = diskSpace
+                self.diskSpaceInfo = diskInfo
+                self.availableDiskSpace = diskInfo?.availableBytes
                 self.lastScanDate = Date()
                 self.isCleaning = false
                 self.statusMessageKey = summary.skippedCount > 0 ? "partialClean" : "cleanComplete"
                 self.addHistoryEntry(
                     summary: summary,
                     beforeSpace: beforeSpace,
-                    afterSpace: diskSpace,
+                    afterSpace: diskInfo?.availableBytes,
                     categoryIDs: selectedCategoryIDs
                 )
             }
@@ -345,7 +348,8 @@ final class CleanerViewModel: ObservableObject {
     }
 
     func refreshDiskSpace() {
-        availableDiskSpace = engine.availableDiskSpace()
+        diskSpaceInfo = engine.diskSpaceInfo()
+        availableDiskSpace = diskSpaceInfo?.availableBytes
     }
 
     func refreshNotificationStatus() {
@@ -642,6 +646,7 @@ struct CleanerPanel: View {
         .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
             viewModel.updatePrayerTimes()
             viewModel.refreshMemory()
+            viewModel.refreshDiskSpace()
         }
     }
 
@@ -711,7 +716,7 @@ struct CleanerPanel: View {
             prayerStrip
             summaryBar
             Divider()
-            ramStrip
+            systemMonitorView
             Divider()
             actionBar
             Divider()
@@ -777,41 +782,84 @@ struct CleanerPanel: View {
         }
     }
 
-    private var ramStrip: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "memorychip")
-                .foregroundStyle(.blue)
-                .font(.caption)
-            Text(viewModel.text("ramOptimizer"))
-                .font(.caption.weight(.medium))
-            if let ram = viewModel.memoryUsage {
-                Text("\(ram.percentUsed)%")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(ram.percentUsed > 85 ? .orange : .primary)
-                ProgressView(value: Double(ram.percentUsed), total: 100)
-                    .progressViewStyle(.linear)
-                    .tint(ram.percentUsed > 85 ? .orange : .blue)
-                    .frame(maxWidth: 55)
-                Spacer()
-                Text("\(ByteFormat.string(Int64(ram.usedBytes))) / \(ByteFormat.string(Int64(ram.totalBytes)))")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(.secondary)
-            } else {
-                Spacer()
+    private var systemMonitorView: some View {
+        VStack(spacing: 5) {
+            // Disk Space Monitor
+            HStack(spacing: 8) {
+                Image(systemName: "internaldrive.fill")
+                    .foregroundStyle(diskColor)
+                    .font(.caption)
+                Text(viewModel.text("diskMonitor"))
+                    .font(.caption.weight(.medium))
+                if let disk = viewModel.diskSpaceInfo {
+                    Text("\(disk.percentUsed)%")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(diskColor)
+                    ProgressView(value: Double(disk.percentUsed), total: 100)
+                        .progressViewStyle(.linear)
+                        .tint(diskColor)
+                        .frame(maxWidth: 55)
+                    Spacer()
+                    Text("\(disk.availableFormatted) / \(disk.totalFormatted)")
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Spacer()
+                }
+                Button {
+                    viewModel.refreshDiskSpace()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 9.5))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help(viewModel.text("refresh"))
             }
-            Button {
-                viewModel.refreshMemory()
-            } label: {
-                Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 9.5))
+
+            // RAM Monitor
+            HStack(spacing: 8) {
+                Image(systemName: "memorychip")
+                    .foregroundStyle(.blue)
+                    .font(.caption)
+                Text(viewModel.text("ramOptimizer"))
+                    .font(.caption.weight(.medium))
+                if let ram = viewModel.memoryUsage {
+                    Text("\(ram.percentUsed)%")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(ram.percentUsed > 85 ? .orange : .primary)
+                    ProgressView(value: Double(ram.percentUsed), total: 100)
+                        .progressViewStyle(.linear)
+                        .tint(ram.percentUsed > 85 ? .orange : .blue)
+                        .frame(maxWidth: 55)
+                    Spacer()
+                    Text("\(ByteFormat.string(Int64(ram.usedBytes))) / \(ByteFormat.string(Int64(ram.totalBytes)))")
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Spacer()
+                }
+                Button {
+                    viewModel.refreshMemory()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 9.5))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help(viewModel.text("refresh"))
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .help(viewModel.text("refresh"))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
-        .background(Color.blue.opacity(0.06))
+        .background(Color.blue.opacity(0.05))
+    }
+
+    private var diskColor: Color {
+        guard let disk = viewModel.diskSpaceInfo else { return .teal }
+        if disk.percentUsed >= 95 { return .red }
+        if disk.percentUsed >= 85 { return .orange }
+        return .teal
     }
 
     private var summaryBar: some View {

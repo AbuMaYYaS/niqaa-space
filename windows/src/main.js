@@ -345,6 +345,10 @@ ipcMain.handle('cleaner:diskSpace', async () => {
   return engine.getAvailableDiskSpace();
 });
 
+ipcMain.handle('cleaner:diskInfo', async () => {
+  return engine.getDiskSpaceInfo();
+});
+
 ipcMain.handle('cleaner:getRAM', async () => {
   return engine.getRAMUsage();
 });

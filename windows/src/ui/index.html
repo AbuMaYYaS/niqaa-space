@@ -107,18 +107,35 @@
           </div>
         </div>
 
-        <!-- RAM Live Monitor -->
-        <div class="ram-strip">
-          <div class="ram-info">
-            <span class="ram-icon">⚡</span>
-            <span class="ram-title" data-i18n="ramOptimizer">مراقب الذاكرة</span>
-            <span id="ram-usage-text" class="ram-usage">--%</span>
+        <!-- System Live Monitors -->
+        <div class="system-monitor-container">
+          <!-- Disk Live Monitor -->
+          <div class="monitor-strip disk-strip">
+            <div class="monitor-info">
+              <span class="monitor-icon disk-icon">💾</span>
+              <span class="monitor-title" data-i18n="diskMonitor">مساحة القرص</span>
+              <span id="disk-usage-text" class="monitor-usage">--%</span>
+            </div>
+            <div class="monitor-bar-wrap">
+              <div id="disk-progress" class="monitor-progress disk-progress" style="width: 50%;"></div>
+            </div>
+            <span id="disk-details-text" class="monitor-details">-- / --</span>
+            <button id="btn-refresh-disk" class="icon-refresh-btn" title="Refresh">↻</button>
           </div>
-          <div class="ram-bar-wrap">
-            <div id="ram-progress" class="ram-progress" style="width: 45%;"></div>
+
+          <!-- RAM Live Monitor -->
+          <div class="monitor-strip ram-strip">
+            <div class="monitor-info">
+              <span class="monitor-icon ram-icon">⚡</span>
+              <span class="monitor-title" data-i18n="ramOptimizer">مراقب الذاكرة</span>
+              <span id="ram-usage-text" class="monitor-usage">--%</span>
+            </div>
+            <div class="monitor-bar-wrap">
+              <div id="ram-progress" class="monitor-progress ram-progress" style="width: 45%;"></div>
+            </div>
+            <span id="ram-details-text" class="monitor-details">-- / --</span>
+            <button id="btn-refresh-ram" class="icon-refresh-btn" title="Refresh">↻</button>
           </div>
-          <span id="ram-details-text" class="ram-details">-- / --</span>
-          <button id="btn-refresh-ram" class="icon-refresh-btn" title="Refresh">↻</button>
         </div>
 
         <!-- Controls Bar -->

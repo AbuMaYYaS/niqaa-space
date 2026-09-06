@@ -9,6 +9,25 @@ struct MemoryUsage: Sendable {
     let percentUsed: Int
 }
 
+struct DiskSpaceInfo: Sendable, Equatable {
+    let totalBytes: Int64
+    let availableBytes: Int64
+    let usedBytes: Int64
+    let percentUsed: Int
+
+    var availableFormatted: String {
+        ByteFormat.string(availableBytes)
+    }
+
+    var usedFormatted: String {
+        ByteFormat.string(usedBytes)
+    }
+
+    var totalFormatted: String {
+        ByteFormat.string(totalBytes)
+    }
+}
+
 enum CategoryID: String, CaseIterable, Identifiable, Codable, Sendable {
     case userCaches
     case temporary
@@ -597,12 +616,34 @@ final class CleanerEngine: @unchecked Sendable {
         return summary
     }
 
-    func availableDiskSpace() -> Int64? {
+    func diskSpaceInfo() -> DiskSpaceInfo? {
         let home = fileManager.homeDirectoryForCurrentUser
-        guard let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey]) else {
+        guard let values = try? home.resourceValues(forKeys: [
+            .volumeTotalCapacityKey,
+            .volumeAvailableCapacityForImportantUsageKey,
+            .volumeAvailableCapacityKey
+        ]) else {
             return nil
         }
-        return values.volumeAvailableCapacityForImportantUsage ?? values.volumeAvailableCapacity.map { Int64($0) }
+
+        guard let total = values.volumeTotalCapacity.map(Int64.init), total > 0 else {
+            return nil
+        }
+
+        let available = values.volumeAvailableCapacityForImportantUsage ?? values.volumeAvailableCapacity.map { Int64($0) } ?? 0
+        let used = max(0, total - available)
+        let percent = Int(min(max((Double(used) / Double(total)) * 100.0, 0), 100))
+
+        return DiskSpaceInfo(
+            totalBytes: total,
+            availableBytes: available,
+            usedBytes: used,
+            percentUsed: percent
+        )
+    }
+
+    func availableDiskSpace() -> Int64? {
+        diskSpaceInfo()?.availableBytes
     }
 
     private func scan(category: CleanerCategory, excludedPaths: Set<String>) -> CategoryScanResult {

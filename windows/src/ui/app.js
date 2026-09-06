@@ -280,10 +280,38 @@ async function performClean() {
 
       statusText.textContent = summary.skippedCount > 0 ? t('partialClean') : t('cleanComplete');
       await performScan();
+      await refreshDisk();
       renderHistory();
     }
   } catch (err) {
     statusText.textContent = 'خطأ أثناء التنظيف';
+  }
+}
+
+// Disk Space Live Monitor
+async function refreshDisk() {
+  if (!window.api) return;
+  const disk = await window.api.getDiskInfo();
+  if (!disk) return;
+
+  const usageEl = document.getElementById('disk-usage-text');
+  const detailsEl = document.getElementById('disk-details-text');
+  const progressEl = document.getElementById('disk-progress');
+  const statSpaceEl = document.getElementById('stat-disk-space');
+
+  if (usageEl) usageEl.textContent = `${disk.percentUsed}%`;
+  if (detailsEl) detailsEl.textContent = `${formatBytes(disk.free)} / ${formatBytes(disk.total)}`;
+  if (statSpaceEl) statSpaceEl.textContent = formatBytes(disk.free);
+
+  if (progressEl) {
+    progressEl.style.width = `${disk.percentUsed}%`;
+    if (disk.percentUsed >= 95) {
+      progressEl.style.background = 'var(--accent-red, #ff453a)';
+    } else if (disk.percentUsed >= 85) {
+      progressEl.style.background = 'var(--accent-orange, #ff9f0a)';
+    } else {
+      progressEl.style.background = '#30b0c7';
+    }
   }
 }
 
@@ -444,6 +472,12 @@ function setupEvents() {
     renderCategories();
   });
 
+  // Disk Space Refresh
+  const refreshDiskBtn = document.getElementById('btn-refresh-disk');
+  if (refreshDiskBtn) {
+    refreshDiskBtn.addEventListener('click', refreshDisk);
+  }
+
   // RAM Refresh
   const refreshRamBtn = document.getElementById('btn-refresh-ram');
   if (refreshRamBtn) {
@@ -582,6 +616,7 @@ async function init() {
   setupEvents();
   updateDhikrDisplay();
   startDhikrTimer();
+  refreshDisk();
   refreshRAM();
   refreshPrayerTimes();
   performScan();
@@ -595,6 +630,7 @@ async function init() {
   }
 
   // Periodic updates
+  setInterval(refreshDisk, 10000);
   setInterval(refreshRAM, 5000);
   setInterval(refreshPrayerTimes, 30000);
 }
