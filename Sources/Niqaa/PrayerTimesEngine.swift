@@ -72,7 +72,7 @@ public enum PrayerTimesEngine {
         let declination = 23.45 * sin(2.0 * .pi * (284.0 + dayOfYear) / 365.0) * (.pi / 180.0)
         let latRad = city.latitude * (.pi / 180.0)
 
-        let solarNoonHours = 12.0 + (4.0 * (city.longitude - (city.timeZoneOffset * 15.0)) - eot) / 60.0
+        let solarNoonHours = 12.0 + (4.0 * ((city.timeZoneOffset * 15.0) - city.longitude) - eot) / 60.0
 
         func hourAngle(altitudeDeg: Double) -> Double {
             let altRad = altitudeDeg * (.pi / 180.0)
@@ -130,7 +130,8 @@ public enum PrayerTimesEngine {
         }
 
         // If after Isha, next is tomorrow's Fajr
-        if let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: date) {
+        let cal = Calendar(identifier: .gregorian)
+        if let tomorrow = cal.date(byAdding: .day, value: 1, to: date) {
             let tomorrowTimes = calculate(for: city, date: tomorrow)
             return (prayer: .fajr, time: tomorrowTimes.fajr, timeRemaining: tomorrowTimes.fajr.timeIntervalSince(date))
         }

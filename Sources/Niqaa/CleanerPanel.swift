@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import CoreText
 import ServiceManagement
 import SwiftUI
@@ -637,6 +638,10 @@ struct CleanerPanel: View {
             Button(viewModel.text("cancel"), role: .cancel) {}
         } message: {
             Text(cleanConfirmationMessage)
+        }
+        .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
+            viewModel.updatePrayerTimes()
+            viewModel.refreshMemory()
         }
     }
 

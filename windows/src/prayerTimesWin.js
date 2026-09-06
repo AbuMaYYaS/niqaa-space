@@ -31,7 +31,7 @@ function calculatePrayerTimes(city, date = new Date()) {
   const declination = 23.45 * Math.sin(2.0 * Math.PI * (284.0 + dayOfYear) / 365.0) * (Math.PI / 180.0);
   const latRad = city.latitude * (Math.PI / 180.0);
 
-  const solarNoonHours = 12.0 + (4.0 * (city.longitude - (city.timeZoneOffset * 15.0)) - eot) / 60.0;
+  const solarNoonHours = 12.0 + (4.0 * ((city.timeZoneOffset * 15.0) - city.longitude) - eot) / 60.0;
 
   function hourAngle(altitudeDeg) {
     const altRad = altitudeDeg * (Math.PI / 180.0);

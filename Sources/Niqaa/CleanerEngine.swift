@@ -517,7 +517,7 @@ final class CleanerEngine: @unchecked Sendable {
             guard let enumerator = fm.enumerator(
                 at: dir,
                 includingPropertiesForKeys: [.fileSizeKey, .fileAllocatedSizeKey, .totalFileAllocatedSizeKey, .contentModificationDateKey, .isRegularFileKey],
-                options: [.skipsPackageDescendants]
+                options: [.skipsHiddenFiles, .skipsPackageDescendants]
             ) else { return }
 
             var localItems: [LargeFileItem] = []
@@ -599,10 +599,10 @@ final class CleanerEngine: @unchecked Sendable {
 
     func availableDiskSpace() -> Int64? {
         let home = fileManager.homeDirectoryForCurrentUser
-        guard let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]) else {
+        guard let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey]) else {
             return nil
         }
-        return values.volumeAvailableCapacityForImportantUsage
+        return values.volumeAvailableCapacityForImportantUsage ?? values.volumeAvailableCapacity.map { Int64($0) }
     }
 
     private func scan(category: CleanerCategory, excludedPaths: Set<String>) -> CategoryScanResult {

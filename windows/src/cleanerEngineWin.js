@@ -369,6 +369,7 @@ class CleanerEngineWin {
       try {
         const files = fs.readdirSync(dir);
         for (const file of files) {
+          if (file.startsWith('.')) continue;
           const fullPath = path.join(dir, file);
           try {
             const stat = fs.statSync(fullPath);
@@ -424,15 +425,17 @@ class CleanerEngineWin {
             }
 
             try {
-              const stat = fs.statSync(fullPath);
-              const itemSize = stat.isDirectory()
+              const isDir = stat.isDirectory();
+              const itemSize = isDir
                 ? this.calculateDirectorySize(fullPath, excludedPaths).bytes
                 : stat.size;
 
               if (preference === 'moveToTrash' && process.platform === 'win32') {
                 try {
                   // In Windows, PowerShell can safely send to Recycle Bin
-                  const psCmd = `powershell.exe -NoProfile -Command "Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory('${fullPath.replace(/'/g, "''")}', 'OnlyErrorDialogs', 'SendToRecycleBin')"`;
+                  const escapedPath = fullPath.replace(/'/g, "''");
+                  const vbMethod = isDir ? 'DeleteDirectory' : 'DeleteFile';
+                  const psCmd = `powershell.exe -NoProfile -Command "Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::${vbMethod}('${escapedPath}', 'OnlyErrorDialogs', 'SendToRecycleBin')"`;
                   execSync(psCmd, { stdio: 'ignore' });
                   bytesMovedToTrash += itemSize;
                   removedCount++;
