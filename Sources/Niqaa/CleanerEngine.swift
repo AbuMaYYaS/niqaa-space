@@ -964,13 +964,17 @@ final class CleanerEngine: @unchecked Sendable {
     }
 }
 
-enum ByteFormat {
+enum ByteFormat: Sendable {
+    nonisolated(unsafe) private static let formatter: ByteCountFormatter = {
+        let f = ByteCountFormatter()
+        f.allowedUnits = [.useKB, .useMB, .useGB, .useTB]
+        f.countStyle = .file
+        f.includesUnit = true
+        f.isAdaptive = true
+        return f
+    }()
+
     static func string(_ bytes: Int64) -> String {
-        let formatter = ByteCountFormatter()
-        formatter.allowedUnits = [.useKB, .useMB, .useGB, .useTB]
-        formatter.countStyle = .file
-        formatter.includesUnit = true
-        formatter.isAdaptive = true
-        return formatter.string(fromByteCount: bytes)
+        formatter.string(fromByteCount: bytes)
     }
 }

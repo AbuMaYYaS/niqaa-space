@@ -75,9 +75,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         lastLowSpaceAlertDate = Date()
+        let language = UserDefaults.standard.string(forKey: AppPreferences.language).flatMap(AppLanguage.init(rawValue:)) ?? .system
         let content = UNMutableNotificationContent()
-        content.title = "نقاء - تنبيه مساحة القرص"
-        content.body = "المساحة المتوفرة أقل من 15 جيجا (\(ByteFormat.string(space))). يمكنك إجراء تنظيف سريع لتوفير المساحة."
+        content.title = language.isArabic ? "نقاء - تنبيه مساحة القرص" : "Niqaa - Low Disk Space Alert"
+        content.body = language.isArabic
+            ? "المساحة المتوفرة أقل من 15 جيجا (\(ByteFormat.string(space))). يمكنك إجراء تنظيف سريع لتوفير المساحة."
+            : "Available space is less than 15 GB (\(ByteFormat.string(space))). You can perform a quick clean to free up space."
         content.sound = UserDefaults.standard.bool(forKey: AppPreferences.dhikrSoundEnabled) ? .default : nil
 
         let request = UNNotificationRequest(

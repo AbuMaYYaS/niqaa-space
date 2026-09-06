@@ -21,7 +21,7 @@ BUILD_DIR="$(swift build -c release --show-bin-path)"
 swift "$ROOT_DIR/Scripts/make_icon.swift" "$ICONSET_PATH"
 iconutil -c icns "$ICONSET_PATH" -o "$ICON_PATH"
 
-rm -rf "$APP_PATH" "$DIST_DIR/Niqaa Space.app" "$DIST_DIR/Niqaa Space 2.app"
+rm -rf "$APP_PATH"
 mkdir -p "$APP_PATH/Contents/MacOS" "$APP_PATH/Contents/Resources"
 
 cp "$BUILD_DIR/$PRODUCT_NAME" "$APP_PATH/Contents/MacOS/$PRODUCT_NAME"
@@ -43,11 +43,7 @@ if command -v codesign >/dev/null 2>&1; then
   fi
 fi
 
-rm -f \
-  "$DIST_DIR/Niqaa-macOS.zip" \
-  "$DIST_DIR/Niqaa.dmg" \
-  "$DIST_DIR/NiqaaSpace-macOS.zip" \
-  "$DIST_DIR/NiqaaSpace.dmg"
+rm -f "$DIST_DIR/Niqaa-macOS.zip" "$DIST_DIR/Niqaa.dmg"
 COPYFILE_DISABLE=1 ditto --norsrc --noextattr -c -k --keepParent "$APP_PATH" "$DIST_DIR/Niqaa-macOS.zip"
 
 if command -v hdiutil >/dev/null 2>&1; then

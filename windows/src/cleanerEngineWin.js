@@ -470,6 +470,18 @@ class CleanerEngineWin {
 
   getAvailableDiskSpace() {
     try {
+      if (typeof fs.statfsSync === 'function') {
+        const rootPath = process.platform === 'win32' ? (process.env.SystemDrive || 'C:') + '\\' : '/';
+        const stats = fs.statfsSync(rootPath);
+        if (stats && stats.bavail !== undefined && stats.bsize !== undefined) {
+          return stats.bavail * stats.bsize;
+        }
+      }
+    } catch {
+      // Continue to fallback
+    }
+
+    try {
       if (process.platform === 'win32') {
         const output = execSync('wmic logicaldisk where DeviceID="C:" get FreeSpace', { encoding: 'utf8' });
         const lines = output.trim().split('\n');

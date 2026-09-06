@@ -1,5 +1,5 @@
 import Foundation
-import UserNotifications
+@preconcurrency import UserNotifications
 
 enum AppPreferences {
     static let language = "NiqaaSpace.Language"
@@ -245,24 +245,31 @@ final class DhikrReminderController: NSObject, UNUserNotificationCenterDelegate,
         timer?.invalidate()
         timer = nil
 
-        let isEnabled = defaults.object(forKey: AppPreferences.dhikrReminderEnabled) as? Bool ?? true
-        guard isEnabled else {
-            UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
-            return
-        }
-
-        let minutes = defaults.double(forKey: AppPreferences.dhikrReminderMinutes)
-        let interval = max(minutes > 0 ? minutes : 5, 1) * 60
-
         requestAuthorization { [weak self] granted in
             guard granted, let self else { return }
-            self.scheduleUpcomingReminders(interval: interval)
 
-            DispatchQueue.main.async {
-                self.timer?.invalidate()
-                self.timer = Timer.scheduledTimer(withTimeInterval: interval * 5, repeats: true) { [weak self] _ in
-                    self?.scheduleUpcomingReminders(interval: interval)
+            let isDhikrEnabled = self.defaults.object(forKey: AppPreferences.dhikrReminderEnabled) as? Bool ?? true
+            if isDhikrEnabled {
+                let minutes = self.defaults.double(forKey: AppPreferences.dhikrReminderMinutes)
+                let interval = max(minutes > 0 ? minutes : 5, 1) * 60
+                self.scheduleUpcomingReminders(interval: interval)
+
+                DispatchQueue.main.async {
+                    self.timer?.invalidate()
+                    self.timer = Timer.scheduledTimer(withTimeInterval: interval * 5, repeats: true) { [weak self] _ in
+                        self?.scheduleUpcomingReminders(interval: interval)
+                    }
                 }
+            } else {
+                self.clearDhikrReminders()
+            }
+
+            let isPrayerEnabled = self.defaults.bool(forKey: AppPreferences.prayerTimesEnabled)
+            let isPrayerReminderEnabled = self.defaults.bool(forKey: AppPreferences.prayerReminderEnabled)
+            if isPrayerEnabled && isPrayerReminderEnabled {
+                self.schedulePrayerReminders()
+            } else {
+                self.clearPrayerReminders()
             }
         }
     }
@@ -282,9 +289,21 @@ final class DhikrReminderController: NSObject, UNUserNotificationCenterDelegate,
         }
     }
 
+    private func clearDhikrReminders() {
+        UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+            let dhikrIds = requests.filter { $0.identifier.hasPrefix("niqaa-dhikr-") }.map { $0.identifier }
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: dhikrIds)
+        }
+    }
+
+    private func clearPrayerReminders() {
+        let prayerIds = ["fajr", "dhuhr", "asr", "maghrib", "isha"].map { "niqaa-prayer-\($0)" }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: prayerIds)
+    }
+
     private func scheduleUpcomingReminders(interval: TimeInterval) {
+        clearDhikrReminders()
         let center = UNUserNotificationCenter.current()
-        center.removeAllPendingNotificationRequests()
 
         let mode = defaults.string(forKey: AppPreferences.dhikrMode).flatMap(DhikrMode.init(rawValue:)) ?? .both
         let language = defaults.string(forKey: AppPreferences.language).flatMap(AppLanguage.init(rawValue:)) ?? .system
@@ -310,6 +329,47 @@ final class DhikrReminderController: NSObject, UNUserNotificationCenterDelegate,
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval * Double(i), repeats: false)
             let request = UNNotificationRequest(
                 identifier: "niqaa-dhikr-\(i)-\(UUID().uuidString)",
+                content: content,
+                trigger: trigger
+            )
+            center.add(request)
+        }
+    }
+
+    private func schedulePrayerReminders() {
+        clearPrayerReminders()
+        let center = UNUserNotificationCenter.current()
+
+        let cityId = defaults.string(forKey: AppPreferences.prayerCity) ?? "riyadh"
+        let city = PrayerCity.city(byId: cityId)
+        let todayTimes = PrayerTimesEngine.calculate(for: city, date: Date())
+        let language = defaults.string(forKey: AppPreferences.language).flatMap(AppLanguage.init(rawValue:)) ?? .system
+        let soundEnabled = defaults.bool(forKey: AppPreferences.dhikrSoundEnabled)
+
+        let prayers: [(name: PrayerName, ar: String, en: String)] = [
+            (.fajr, "الفجر", "Fajr"),
+            (.dhuhr, "الظهر", "Dhuhr"),
+            (.asr, "العصر", "Asr"),
+            (.maghrib, "المغرب", "Maghrib"),
+            (.isha, "العشاء", "Isha")
+        ]
+
+        let now = Date()
+        let cal = Calendar(identifier: .gregorian)
+
+        for p in prayers {
+            let pDate = todayTimes.time(for: p.name)
+            guard pDate > now else { continue }
+
+            let content = UNMutableNotificationContent()
+            content.title = language.isArabic ? "نقاء · مواقيت الصلاة" : "Niqaa · Prayer Times"
+            content.body = language.isArabic ? "حان الآن وقت صلاة \(p.ar)" : "It is now time for \(p.en) prayer"
+            content.sound = soundEnabled ? .default : nil
+
+            let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: pDate)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+            let request = UNNotificationRequest(
+                identifier: "niqaa-prayer-\(p.name.rawValue)",
                 content: content,
                 trigger: trigger
             )

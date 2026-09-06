@@ -370,6 +370,25 @@ function renderHistory() {
   });
 }
 
+// Tab Switching
+function activateTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if (b.getAttribute('data-tab') === tabId) {
+      b.classList.add('active');
+    } else {
+      b.classList.remove('active');
+    }
+  });
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+
+  activeTab = tabId;
+  const targetView = document.getElementById(`tab-${tabId}`) || document.getElementById(`tab-${tabId.replace(/([A-Z])/g, '-$1').toLowerCase()}`);
+  if (targetView) targetView.classList.add('active');
+
+  if (tabId === 'largeFiles') loadLargeFiles();
+  if (tabId === 'history') renderHistory();
+}
+
 // Setup Event Listeners
 function setupEvents() {
   // Lang selector
@@ -382,21 +401,10 @@ function setupEvents() {
     if (window.api) await window.api.savePreferences(currentPrefs);
   });
 
-  // Tab switching
+  // Tab buttons
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-
-      btn.classList.add('active');
-      const tabId = btn.getAttribute('data-tab');
-      activeTab = tabId;
-
-      const targetView = document.getElementById(`tab-${tabId}`) || document.getElementById(`tab-${tabId.replace(/([A-Z])/g, '-$1').toLowerCase()}`);
-      if (targetView) targetView.classList.add('active');
-
-      if (tabId === 'largeFiles') loadLargeFiles();
-      if (tabId === 'history') renderHistory();
+      activateTab(btn.getAttribute('data-tab'));
     });
   });
 
@@ -577,6 +585,14 @@ async function init() {
   refreshRAM();
   refreshPrayerTimes();
   performScan();
+
+  // Tray menu Quick Scan event
+  if (window.api && window.api.onTriggerScan) {
+    window.api.onTriggerScan(() => {
+      activateTab('clean');
+      performScan();
+    });
+  }
 
   // Periodic updates
   setInterval(refreshRAM, 5000);

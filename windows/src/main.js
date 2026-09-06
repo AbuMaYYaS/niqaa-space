@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const CleanerEngineWin = require('./cleanerEngineWin');
 const prayerEngine = require('./prayerTimesWin');
+const dhikrData = require('./dhikrData.json');
 
 let mainWindow = null;
 let tray = null;
@@ -196,12 +197,117 @@ function startDiskMonitor() {
   }, 15 * 60 * 1000);
 }
 
+// Dhikr & Prayer Reminders
+let dhikrReminderTimer = null;
+let prayerReminderTimer = null;
+let notifiedPrayersToday = new Set();
+let lastPrayerCheckDate = '';
+
+function scheduleDhikrReminders() {
+  if (dhikrReminderTimer) {
+    clearInterval(dhikrReminderTimer);
+    dhikrReminderTimer = null;
+  }
+
+  if (!currentPrefs.dhikrReminderEnabled) return;
+
+  const minutes = Math.max(Number(currentPrefs.dhikrReminderMinutes) || 5, 1);
+  const intervalMs = minutes * 60 * 1000;
+
+  dhikrReminderTimer = setInterval(() => {
+    if (!currentPrefs.dhikrReminderEnabled) return;
+
+    let list = dhikrData;
+    if (currentPrefs.dhikrSchedule && currentPrefs.dhikrSchedule !== 'all') {
+      const hour = new Date().getHours();
+      let preferredCat = 'general';
+      if (hour >= 4 && hour < 12) preferredCat = 'morning';
+      else if (hour >= 15 && hour < 20) preferredCat = 'evening';
+      else if (hour >= 20 || hour < 4) preferredCat = 'night';
+      const filtered = dhikrData.filter(d => d.category === preferredCat || d.category === 'general');
+      if (filtered && filtered.length > 0) list = filtered;
+    }
+
+    if (!list || list.length === 0) return;
+    const item = list[Math.floor(Math.random() * list.length)];
+
+    let bodyText = item.arabic;
+    if (currentPrefs.dhikrMode === 'english') {
+      bodyText = item.english;
+    } else if (currentPrefs.dhikrMode === 'both') {
+      bodyText = `${item.arabic}\n${item.english}`;
+    }
+
+    const title = currentPrefs.language === 'ar' ? 'نقاء · تذكير بالذكر' : 'Niqaa · Dhikr Reminder';
+
+    if (Notification.isSupported()) {
+      new Notification({
+        title,
+        body: bodyText,
+        silent: !currentPrefs.dhikrSoundEnabled
+      }).show();
+    }
+  }, intervalMs);
+}
+
+function checkPrayerReminders() {
+  if (!currentPrefs.prayerTimesEnabled || !currentPrefs.prayerReminderEnabled) return;
+
+  const now = new Date();
+  const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+  if (lastPrayerCheckDate !== dateKey) {
+    lastPrayerCheckDate = dateKey;
+    notifiedPrayersToday.clear();
+  }
+
+  const city = prayerEngine.getCity(currentPrefs.prayerCity);
+  const dayTimes = prayerEngine.calculatePrayerTimes(city, now);
+
+  const prayers = [
+    { key: 'fajr', ar: 'الفجر', en: 'Fajr' },
+    { key: 'dhuhr', ar: 'الظهر', en: 'Dhuhr' },
+    { key: 'asr', ar: 'العصر', en: 'Asr' },
+    { key: 'maghrib', ar: 'المغرب', en: 'Maghrib' },
+    { key: 'isha', ar: 'العشاء', en: 'Isha' }
+  ];
+
+  for (const p of prayers) {
+    const pDate = dayTimes.dates[p.key];
+    if (!pDate) continue;
+    const diffSec = (now.getTime() - pDate.getTime()) / 1000;
+    if (diffSec >= 0 && diffSec < 120 && !notifiedPrayersToday.has(p.key)) {
+      notifiedPrayersToday.add(p.key);
+      if (Notification.isSupported()) {
+        const title = currentPrefs.language === 'ar' ? 'نقاء · مواقيت الصلاة' : 'Niqaa · Prayer Times';
+        const body = currentPrefs.language === 'ar'
+          ? `حان الآن وقت صلاة ${p.ar}`
+          : `It is now time for ${p.en} prayer`;
+        new Notification({
+          title,
+          body,
+          silent: !currentPrefs.dhikrSoundEnabled
+        }).show();
+      }
+    }
+  }
+}
+
+function startPrayerMonitor() {
+  if (prayerReminderTimer) {
+    clearInterval(prayerReminderTimer);
+    prayerReminderTimer = null;
+  }
+  prayerReminderTimer = setInterval(checkPrayerReminders, 30000);
+}
+
 // App lifecycle
 app.whenReady().then(() => {
   createWindow();
   createTray();
   registerHotkey();
   startDiskMonitor();
+  scheduleDhikrReminders();
+  startPrayerMonitor();
 
   // Update space every 60 seconds
   setInterval(updateTrayTooltip, 60000);
@@ -209,6 +315,8 @@ app.whenReady().then(() => {
 
 app.on('will-quit', () => {
   globalShortcut.unregisterAll();
+  if (dhikrReminderTimer) clearInterval(dhikrReminderTimer);
+  if (prayerReminderTimer) clearInterval(prayerReminderTimer);
 });
 
 // IPC Handlers
@@ -275,6 +383,8 @@ ipcMain.handle('prefs:save', async (event, newPrefs) => {
   savePreferences(currentPrefs);
   registerHotkey();
   updateTrayTooltip();
+  scheduleDhikrReminders();
+  checkPrayerReminders();
   return true;
 });
 

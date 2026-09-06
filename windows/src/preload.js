@@ -15,5 +15,6 @@ contextBridge.exposeInMainWorld('api', {
   sendNotification: (title, body) => ipcRenderer.invoke('notify:send', title, body),
   closeWindow: () => ipcRenderer.invoke('window:close'),
   getPrayerTimes: (cityId) => ipcRenderer.invoke('prayer:getTimes', cityId),
+  onTriggerScan: (cb) => ipcRenderer.on('trigger-scan', (_event, ...args) => cb(...args)),
   quitApp: () => ipcRenderer.invoke('app:quit')
 });
