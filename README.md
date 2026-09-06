@@ -1,6 +1,6 @@
 # Niqaa / نقاء
 
-**نقاء** تطبيق خفيف للـ macOS يعمل من شريط القوائم، يساعدك على مراجعة وتنظيف الكاش والملفات المؤقتة وبقايا البرامج بأمان ووضوح. التطبيق يدعم العربية والإنجليزية، ويفصل بين المساحة **المكتشفة** والمساحة **الموفرة فعليًا** بعد التنظيف.
+**نقاء (Niqaa)** تطبيق خفيف، فائق السرعة وآمن لتنظيف النظام وإدارة الذاكرة، متاح لنظامي **macOS** و **Windows**. صُمم ليساعدك على فحص واسترجاع المساحة التخزينية وتنظيف ملفات الكاش، والملفات المؤقتة، ومخلفات البرامج والمطورين بأعلى معايير الأمان والشفافية. يوضح التطبيق الفرق بدقة بين المساحة **المكتشفة** والمساحة **الموفرة فعليًا**، دون المساس بأي من ملفاتك الشخصية.
 
 الاسم العربي: **نقاء**
 المعنى: الصفاء، النظافة، والوضوح.
@@ -12,20 +12,22 @@ X: [iMl7x](https://x.com/iMl7x)
 
 ## العربية
 
-### ماذا يفعل؟
+### أبرز المميزات وكيف طورنا الأداة؟
 
-- يفحص مواقع كاش وملفات مؤقتة حقيقية على الجهاز بسرعة فائقة بالتوازي.
-- يعرض المساحة القابلة للاسترجاع قبل التنظيف ويوضح الفرق بين **المكتشف** و **الموفر فعليًا**.
-- يتيح الاختيار بين **النقل إلى السلة** و **الحذف النهائي** (النقل للسلة افتراضياً).
-- **فاحص ملفات كبيرة آمن 100%**: استعراض الملفات الأكبر من 100MB في مجلدات المستخدم مع خيار "عرض في Finder / Explorer" بدون أي حذف تلقائي.
-- **مراقب ومحرر الذاكرة (RAM Optimizer)**: عرض استهلاك الذاكرة الحية مع إمكانية تحرير الذاكرة غير النشطة بنقرة واحدة.
-- **تنبيه انخفاض المساحة الذكي**: تنبيه لطيف عند انخفاض مساحة القرص عن 15GB.
-- **إظهار المساحة في شريط القوائم/المهام**: قراءة المساحة الحرة للقرص مباشرة في شريط النظام بجانب الأيقونة.
-- **اختصار الكيبورد العام**: `Cmd+Shift+N` (ماك) و `Ctrl+Shift+N` (ويندوز) لفتح اللوحة فوراً.
-- **مكتبة أذكار ضخمة (+170 ذكراً ودعاءً)** بالعربية والإنجليزية مع إمكانية النسخ بنقرة واحدة، تصفح يدوي، وجدولة ذكية حسب وقت اليوم (صباح، مساء، نوم، عام).
-- **مواقيت الصلاة الفلكية (اختياري)**: حساب دقيق ومحلي بدون إنترنت لمواقيت الصلوات الخمس والشروق مع عرض الصلاة القادمة والوقت المتبقي، قابل للتفعيل أو التعطيل التام من الإعدادات.
-- **تنبيهات صامتة هادئة**: إشعارات بانر بدون صوت افتراضياً لحماية تركيزك مع إمكانية تفعيل الصوت اختيارياً.
-- **نسخة كاملة ومطابقة 100% لنظام الويندوز (Windows Edition)** في مجلد `windows/` تعمل من صينية النظام (System Tray).
+- **دعم كامل ومطابق لنظامي macOS و Windows**: واجهة أصلية وخفيفة تعمل من شريط القوائم (Menu Bar) في الماك، وصينية النظام (System Tray) في الويندوز.
+- **محرك فحص متوازٍ فائق السرعة (Parallel Engine)**: فحص متزامن عبر نوى المعالج يراجع مئات الآلاف من الملفات والمواقع التخزينية في ثوانٍ معدودة.
+- **فاحص الملفات الكبيرة الآمن 100% (Safe Large Files Inspector)**: كشف الملفات الأكبر من 100MB في مجلدات المستخدم مع زر معاينة "عرض في المجلد" بدون أي حذف تلقائي لحماية بياناتك.
+- **مراقب ومحرر الذاكرة الحية (RAM Optimizer)**: قراءة فورية لاستهلاك الذاكرة، مع خيار لتحرير الذاكرة غير النشطة بنقرة واحدة لتسريع استجابة النظام.
+- **تنبيه ذكي لانخفاض المساحة**: مراقبة استباقية وتنبيه هادئ عند انخفاض مساحة القرص عن 15GB لتفادي تعليق الجهاز.
+- **عرض المساحة الحرة لحظياً**: إظهار المساحة المتوفرة في شريط النظام بجانب الأيقونة لتكون على اطلاع دائم.
+- **اختصار كيبورد عام وسريع**: `Cmd+Shift+N` (ماك) و `Ctrl+Shift+N` (ويندوز) لفتح اللوحة فوراً من أي مكان.
+- **أمان وموثوقية عالية**:
+  - كشف تلقائي للتطبيقات والمتصفحات النشطة لحمايتها من التنظيف أثناء الاستخدام.
+  - النقل إلى السلة افتراضياً بدلاً من الحذف النهائي لمنحك فرصة المراجعة.
+  - دعم قائمة استثناءات مخصصة لأي مسار أو ملف.
+- **إضافة هادئة لكسب الأجر (اختيارية)**:
+  - شريط أذكار لطيف وخفيف لكسب الأجر أثناء العمل اليومي، مع إمكانية النسخ بنقرة واحدة وتنبيهات صامتة.
+  - دعم اختياري لمواقيت الصلاة الفلكية (100% بدون إنترنت) مع إمكانية إخفائها أو تفعيلها بحرية من الإعدادات.
 
 ### الأقسام التي يراجعها
 
@@ -92,25 +94,29 @@ X: [iMl7x](https://x.com/iMl7x)
 
 ## English
 
-**Niqaa** is a lightweight, safe menu bar and taskbar cleaner designed for macOS and Windows. It helps you review and clean caches, temporary files, and app leftovers safely and transparently. It is fully bilingual (Arabic and English), includes an interactive Dhikr companion, and clearly distinguishes between **Discovered** and **Actually saved** disk space.
+**Niqaa** is a lightweight, ultra-fast, and safe system cleaner and memory optimizer natively designed for **macOS** and **Windows**. It empowers you to inspect, manage, and reclaim disk space from application caches, system logs, developer leftovers, and memory clutter with transparent safety controls. Niqaa clearly distinguishes between **Discovered** and **Actually Saved** space, never touching personal documents or running applications.
 
 Arabic name: **نقاء** (Purity, cleanliness, clarity)  
 English name: **Niqaa**  
 Developer: **Majed Alsaadi** ([@iMl7x](https://x.com/iMl7x))
 
-### What It Does
+### Core Highlights & What We Improved
 
-- **Blazing Fast Parallel Scanning**: Scans caches and temporary locations asynchronously across CPU cores in seconds.
-- **100% Safe Large Files Inspector**: Scans user folders (Downloads, Desktop, Documents, Videos) for files >100MB with a read-only "Show in Finder / Explorer" button (no auto-deletion).
-- **RAM / Memory Optimizer**: Real-time memory usage monitor with a one-click safe inactive memory purge.
-- **Smart Low Disk Space Alert**: Automatic, unobtrusive notification when available disk space drops below 15GB.
-- **System Tray & Menu Bar Live Space**: Displays real-time free disk space directly in the menu bar (macOS) and system tray (Windows).
-- **Global Hotkey**: Toggle the app popover instantly from anywhere using `⌘ + ⇧ + N` (macOS) or `Ctrl + Shift + N` (Windows).
-- **Expanded Dhikr Companion (170+ Du'as)**: Authentic Arabic and English adhkar with one-click tap-to-copy, manual next/previous navigation, and smart time-of-day scheduling (Morning, Evening, Night).
-- **Astronomical Prayer Times (Optional)**: 100% offline, accurate astronomical prayer times calculation (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha) with next prayer countdown, completely toggleable from settings.
-- **Silent Notifications**: Clean, quiet banners without sound by default, with an optional sound toggle in settings.
-- **Official Windows Edition**: 100% matched design, functionality, and native Windows cleaner engine located in `windows/`.
-- **Safety First**: Running browsers and active apps are automatically protected from cleanup. Move to Trash is preferred over permanent deletion.
+- **100% Native Parity (macOS & Windows)**: Complete feature and design alignment across platforms—runs unobtrusively from the macOS Menu Bar and Windows System Tray.
+- **High-Performance Parallel Engine**: Asynchronously scans caches, temporary locations, and developer leftovers across CPU cores in seconds.
+- **Safe Large Files Inspector (Zero-Risk)**: Quickly finds files >100MB across user directories with a read-only "Show in Finder / Explorer" button (no auto-deletion).
+- **Live Memory / RAM Optimizer**: Real-time RAM usage monitoring with a safe one-click inactive memory purge to restore system responsiveness.
+- **Smart Low Disk Space Warning**: Gentle, proactive notifications when available disk space drops below 15GB.
+- **Live Free Space in Status Bar**: Real-time free disk space displayed directly next to the app icon in the menu bar and system tray.
+- **Global Hotkey**: Instant toggling anywhere via `Cmd + Shift + N` (macOS) or `Ctrl + Shift + N` (Windows).
+- **Rock-Solid Safety Model**:
+  - Automatically detects and skips open browsers and running applications.
+  - Safe default: Move to Trash / Recycle Bin instead of permanent deletion.
+  - Custom exclusion list for user-specified paths.
+  - Completely local execution with zero tracking or telemetry.
+- **Subtle Spiritual Companion (Quiet & Optional)**:
+  - A subtle, quiet dhikr bar to earn good deeds during daily work, with one-click tap-to-copy and silent notifications.
+  - Optional offline astronomical prayer times (disabled by default, easily enabled or completely hidden).
 
 ### Cleanup Categories
 
