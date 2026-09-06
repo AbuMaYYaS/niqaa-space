@@ -8,6 +8,7 @@ import UserNotifications
 enum PanelTab: String, CaseIterable, Identifiable {
     case clean
     case preview
+    case largeFiles
     case history
     case settings
 
@@ -52,6 +53,8 @@ final class CleanerViewModel: ObservableObject {
     @Published var lastSummary: CleanSummary?
     @Published var previewCategoryID: CategoryID?
     @Published var previewItems: [PreviewItem] = []
+    @Published var largeFiles: [LargeFileItem] = []
+    @Published var isLoadingLargeFiles = false
     @Published var history: [CleanupHistoryEntry] = []
     @Published var excludedPaths: [String] = []
     @Published var dhikrEnabled = true
@@ -59,6 +62,13 @@ final class CleanerViewModel: ObservableObject {
     @Published var dhikrMode: DhikrMode = .both
     @Published var dhikrReminderEnabled = true
     @Published var dhikrReminderMinutes: Double = 5
+    @Published var dhikrSoundEnabled = false
+    @Published var showMenuBarSpace = false
+    @Published var globalHotkeyEnabled = true
+    @Published var lowDiskAlertEnabled = true
+    @Published var dhikrScheduleMode: String = "timeOfDay"
+    @Published var memoryUsage: MemoryUsage?
+    @Published var isPurgingMemory = false
     @Published var notificationStatusKey = "notificationStatus.unknown"
     @Published var launchAtLoginEnabled = false
     @Published var autoScanAtLaunch = false
@@ -81,12 +91,18 @@ final class CleanerViewModel: ObservableObject {
         dhikrReminderEnabled = defaults.object(forKey: AppPreferences.dhikrReminderEnabled) as? Bool ?? true
         let reminderMinutes = defaults.double(forKey: AppPreferences.dhikrReminderMinutes)
         dhikrReminderMinutes = reminderMinutes > 0 ? min(max(reminderMinutes, 1), 60) : 5
+        dhikrSoundEnabled = defaults.bool(forKey: AppPreferences.dhikrSoundEnabled)
+        showMenuBarSpace = defaults.bool(forKey: AppPreferences.showMenuBarSpace)
+        globalHotkeyEnabled = defaults.object(forKey: AppPreferences.globalHotkeyEnabled) as? Bool ?? true
+        lowDiskAlertEnabled = defaults.object(forKey: AppPreferences.lowDiskAlert) as? Bool ?? true
+        dhikrScheduleMode = defaults.string(forKey: AppPreferences.dhikrSchedule) ?? "timeOfDay"
         autoScanAtLaunch = defaults.object(forKey: AppPreferences.autoScan) as? Bool ?? false
         cleanupPreference = defaults.string(forKey: AppPreferences.cleanupPreference)
             .flatMap(CleanupPreference.init(rawValue:)) ?? .moveToTrash
         refreshLaunchAtLogin()
         refreshDiskSpace()
         refreshNotificationStatus()
+        refreshMemory()
 
         if autoScanAtLaunch {
             Task { scan() }
@@ -143,6 +159,15 @@ final class CleanerViewModel: ObservableObject {
         } else {
             selectedIDs.remove(id)
         }
+    }
+
+    func selectAllCleanable() {
+        let cleanable = results.filter(\.canClean).map(\.category.id)
+        selectedIDs.formUnion(cleanable)
+    }
+
+    func deselectAll() {
+        selectedIDs.removeAll()
     }
 
     func scan() {
@@ -227,6 +252,61 @@ final class CleanerViewModel: ObservableObject {
             await MainActor.run {
                 self.previewItems = items
                 self.isLoadingPreview = false
+            }
+        }
+    }
+
+    func loadLargeFiles() {
+        guard !isLoadingLargeFiles else { return }
+        isLoadingLargeFiles = true
+        let engine = engine
+
+        Task.detached(priority: .userInitiated) {
+            let items = engine.scanLargeFiles()
+            await MainActor.run {
+                self.largeFiles = items
+                self.isLoadingLargeFiles = false
+            }
+        }
+    }
+
+    func setShowMenuBarSpace(_ enabled: Bool) {
+        showMenuBarSpace = enabled
+        defaults.set(enabled, forKey: AppPreferences.showMenuBarSpace)
+        AppPreferences.notifyChanged()
+    }
+
+    func setGlobalHotkeyEnabled(_ enabled: Bool) {
+        globalHotkeyEnabled = enabled
+        defaults.set(enabled, forKey: AppPreferences.globalHotkeyEnabled)
+        AppPreferences.notifyChanged()
+    }
+
+    func setLowDiskAlert(_ enabled: Bool) {
+        lowDiskAlertEnabled = enabled
+        defaults.set(enabled, forKey: AppPreferences.lowDiskAlert)
+        AppPreferences.notifyChanged()
+    }
+
+    func setDhikrScheduleMode(_ mode: String) {
+        dhikrScheduleMode = mode
+        defaults.set(mode, forKey: AppPreferences.dhikrSchedule)
+        AppPreferences.notifyChanged()
+    }
+
+    func refreshMemory() {
+        memoryUsage = engine.memoryUsage()
+    }
+
+    func purgeRAM() {
+        isPurgingMemory = true
+        let engine = engine
+        Task.detached(priority: .userInitiated) {
+            _ = engine.purgeMemory()
+            let nextMem = engine.memoryUsage()
+            await MainActor.run {
+                self.memoryUsage = nextMem
+                self.isPurgingMemory = false
             }
         }
     }
@@ -332,6 +412,12 @@ final class CleanerViewModel: ObservableObject {
         AppPreferences.notifyChanged()
     }
 
+    func setDhikrSoundEnabled(_ enabled: Bool) {
+        dhikrSoundEnabled = enabled
+        defaults.set(enabled, forKey: AppPreferences.dhikrSoundEnabled)
+        AppPreferences.notifyChanged()
+    }
+
     func sendTestDhikrNotification() {
         let entry = DhikrLibrary.entries.randomElement() ?? ("سبحان الله", "Glory be to Allah")
         let isArabic = language.isArabic
@@ -345,6 +431,7 @@ final class CleanerViewModel: ObservableObject {
             body = language.isArabic ? "\(entry.arabic)\n\(entry.english)" : "\(entry.english)\n\(entry.arabic)"
         }
 
+        let soundEnabled = dhikrSoundEnabled
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { [weak self] granted, _ in
             guard granted else {
                 DispatchQueue.main.async {
@@ -356,7 +443,7 @@ final class CleanerViewModel: ObservableObject {
             let content = UNMutableNotificationContent()
             content.title = isArabic ? "نقاء · تجربة الأذكار" : "Niqaa · Dhikr Test"
             content.body = body
-            content.sound = .default
+            content.sound = soundEnabled ? .default : nil
 
             let request = UNNotificationRequest(
                 identifier: "niqaa-dhikr-test-\(UUID().uuidString)",
@@ -572,6 +659,8 @@ struct CleanerPanel: View {
             cleanContent
         case .preview:
             previewContent
+        case .largeFiles:
+            largeFilesContent
         case .history:
             historyContent
         case .settings:
@@ -583,10 +672,44 @@ struct CleanerPanel: View {
         VStack(spacing: 0) {
             summaryBar
             Divider()
+            ramStrip
+            Divider()
             actionBar
             Divider()
             categoryList
         }
+    }
+
+    private var ramStrip: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "bolt.fill")
+                .foregroundStyle(.blue)
+                .font(.caption)
+            Text(viewModel.text("ramOptimizer"))
+                .font(.caption.weight(.medium))
+            if let ram = viewModel.memoryUsage {
+                Text("\(ram.percentUsed)%")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                ProgressView(value: Double(ram.percentUsed), total: 100)
+                    .progressViewStyle(.linear)
+                    .tint(.blue)
+                    .frame(maxWidth: 60)
+            }
+            Spacer()
+            Button {
+                viewModel.purgeRAM()
+            } label: {
+                Text(viewModel.isPurgingMemory ? "..." : viewModel.text("ramFree"))
+                    .font(.caption2)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.mini)
+            .disabled(viewModel.isPurgingMemory)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .background(Color.blue.opacity(0.06))
     }
 
     private var summaryBar: some View {
@@ -665,31 +788,72 @@ struct CleanerPanel: View {
     }
 
     private var categoryList: some View {
-        ScrollView {
-            LazyVStack(spacing: 8) {
-                if viewModel.results.isEmpty && !viewModel.isScanning {
-                    Text(viewModel.text("noResults"))
-                        .font(.callout)
+        VStack(spacing: 0) {
+            HStack {
+                if viewModel.isScanning {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text(viewModel.text("scanning"))
+                        .font(.caption)
                         .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, minHeight: 150)
+                } else if !viewModel.results.isEmpty {
+                    Text("\(viewModel.results.filter(\.canClean).count) \(viewModel.text("items"))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
-                ForEach(CleanerCategory.all) { category in
-                    CategoryRow(
-                        category: category,
-                        result: viewModel.result(for: category.id),
-                        isSelected: viewModel.isSelected(category.id),
-                        language: viewModel.language,
-                        setSelected: { viewModel.setSelected($0, id: category.id) },
-                        openLocation: { viewModel.openFirstRoot(for: category) },
-                        preview: {
-                            viewModel.loadPreview(for: category)
-                            selectedTab = .preview
-                        }
-                    )
+                Spacer()
+
+                Button(viewModel.text("selectAll")) {
+                    viewModel.selectAllCleanable()
                 }
+                .buttonStyle(.plain)
+                .font(.caption)
+                .foregroundStyle(.blue)
+                .disabled(viewModel.isScanning || viewModel.isCleaning || viewModel.results.isEmpty)
+
+                Text("·")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Button(viewModel.text("deselectAll")) {
+                    viewModel.deselectAll()
+                }
+                .buttonStyle(.plain)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .disabled(viewModel.isScanning || viewModel.isCleaning || viewModel.selectedIDs.isEmpty)
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 2)
+
+            ScrollView {
+                LazyVStack(spacing: 8) {
+                    if viewModel.results.isEmpty && !viewModel.isScanning {
+                        Text(viewModel.text("noResults"))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 150)
+                    }
+
+                    ForEach(CleanerCategory.all) { category in
+                        CategoryRow(
+                            category: category,
+                            result: viewModel.result(for: category.id),
+                            isSelected: viewModel.isSelected(category.id),
+                            language: viewModel.language,
+                            setSelected: { viewModel.setSelected($0, id: category.id) },
+                            openLocation: { viewModel.openFirstRoot(for: category) },
+                            preview: {
+                                viewModel.loadPreview(for: category)
+                                selectedTab = .preview
+                            }
+                        )
+                    }
+                }
+                .padding(16)
+            }
         }
     }
 
@@ -746,6 +910,66 @@ struct CleanerPanel: View {
         }
     }
 
+    private var largeFilesContent: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Label(
+                    "\(viewModel.largeFiles.count) \(viewModel.text("largeFilesFound"))",
+                    systemImage: "doc.badge.gearshape"
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+                Spacer()
+
+                Button {
+                    viewModel.loadLargeFiles()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .help(viewModel.text("refresh"))
+                .disabled(viewModel.isLoadingLargeFiles)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+
+            Divider()
+
+            ScrollView {
+                LazyVStack(spacing: 8) {
+                    if viewModel.isLoadingLargeFiles {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, minHeight: 200)
+                    } else if viewModel.largeFiles.isEmpty {
+                        VStack(spacing: 8) {
+                            Image(systemName: "checkmark.seal")
+                                .font(.system(size: 32))
+                                .foregroundStyle(.secondary.opacity(0.6))
+                            Text(viewModel.text("noLargeFiles"))
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 200)
+                    } else {
+                        ForEach(viewModel.largeFiles) { item in
+                            LargeFileRow(
+                                item: item,
+                                language: viewModel.language,
+                                reveal: { viewModel.revealInFinder(item.url) }
+                            )
+                        }
+                    }
+                }
+                .padding(16)
+            }
+        }
+        .onAppear {
+            if viewModel.largeFiles.isEmpty {
+                viewModel.loadLargeFiles()
+            }
+        }
+    }
+
     private var historyContent: some View {
         VStack(spacing: 0) {
             HStack {
@@ -787,6 +1011,9 @@ struct CleanerPanel: View {
                 SettingsSection(title: viewModel.text("general")) {
                     Toggle(viewModel.text("launchAtLogin"), isOn: launchAtLoginBinding)
                     Toggle(viewModel.text("autoScanAtLaunch"), isOn: autoScanBinding)
+                    Toggle(viewModel.text("showMenuBarSpace"), isOn: showMenuBarSpaceBinding)
+                    Toggle(viewModel.text("globalHotkey"), isOn: globalHotkeyBinding)
+                    Toggle(viewModel.text("lowDiskAlert"), isOn: lowDiskAlertBinding)
 
                     if let error = viewModel.launchAtLoginError {
                         Text(error)
@@ -845,6 +1072,14 @@ struct CleanerPanel: View {
                 SettingsSection(title: viewModel.text("dhikr")) {
                     Toggle(viewModel.text("showDhikr"), isOn: dhikrEnabledBinding)
                     Toggle(viewModel.text("dhikrReminder"), isOn: dhikrReminderEnabledBinding)
+                    Toggle(viewModel.text("dhikrSound"), isOn: dhikrSoundBinding)
+                        .disabled(!viewModel.dhikrReminderEnabled)
+
+                    Picker(viewModel.text("dhikrSchedule"), selection: dhikrScheduleBinding) {
+                        Text(viewModel.text("dhikrSchedule.timeOfDay")).tag("timeOfDay")
+                        Text(viewModel.text("dhikrSchedule.all")).tag("all")
+                    }
+                    .pickerStyle(.segmented)
 
                     Picker(viewModel.text("dhikrMode"), selection: dhikrModeBinding) {
                         ForEach(DhikrMode.allCases) { mode in
@@ -1018,6 +1253,41 @@ struct CleanerPanel: View {
         )
     }
 
+    private var dhikrSoundBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.dhikrSoundEnabled },
+            set: { viewModel.setDhikrSoundEnabled($0) }
+        )
+    }
+
+    private var showMenuBarSpaceBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.showMenuBarSpace },
+            set: { viewModel.setShowMenuBarSpace($0) }
+        )
+    }
+
+    private var globalHotkeyBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.globalHotkeyEnabled },
+            set: { viewModel.setGlobalHotkeyEnabled($0) }
+        )
+    }
+
+    private var lowDiskAlertBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.lowDiskAlertEnabled },
+            set: { viewModel.setLowDiskAlert($0) }
+        )
+    }
+
+    private var dhikrScheduleBinding: Binding<String> {
+        Binding(
+            get: { viewModel.dhikrScheduleMode },
+            set: { viewModel.setDhikrScheduleMode($0) }
+        )
+    }
+
     private var scanTitle: String {
         viewModel.results.isEmpty ? viewModel.text("scan") : viewModel.text("rescan")
     }
@@ -1077,33 +1347,54 @@ private struct DhikrTicker: View {
     let mode: DhikrMode
     let interval: Double
     @State private var index = 0
-
     @State private var rotator = DhikrRotator()
+    @State private var showCopiedFeedback = false
 
     var body: some View {
         Group {
             if isEnabled {
-                HStack(spacing: 10) {
-                    Image(systemName: "text.quote")
-                        .foregroundStyle(.teal)
+                HStack(spacing: 8) {
+                    Image(systemName: showCopiedFeedback ? "checkmark.circle.fill" : "text.quote")
+                        .foregroundStyle(showCopiedFeedback ? .green : .teal)
 
                     ZStack(alignment: language.isArabic ? .trailing : .leading) {
-                        Text(currentText)
-                            .id(index)
-                            .font(DhikrFont.preferred(size: 17))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                            .transition(
-                                .asymmetric(
-                                    insertion: .move(edge: .top).combined(with: .opacity),
-                                    removal: .move(edge: .bottom).combined(with: .opacity)
+                        if showCopiedFeedback {
+                            Text(language.isArabic ? "تم النسخ للحافظة" : "Copied to clipboard")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.green)
+                                .transition(.opacity)
+                        } else {
+                            Text(currentText)
+                                .id(index)
+                                .font(DhikrFont.preferred(size: 16))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.72)
+                                .transition(
+                                    .asymmetric(
+                                        insertion: .move(edge: .top).combined(with: .opacity),
+                                        removal: .move(edge: .bottom).combined(with: .opacity)
+                                    )
                                 )
-                            )
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: language.isArabic ? .trailing : .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        copyCurrentText()
+                    }
+                    .help(language.isArabic ? "اضغط لنسخ الذكر" : "Click to copy dhikr")
 
-                    Image(systemName: "bell")
-                        .foregroundStyle(.teal)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            index = randomNextIndex()
+                        }
+                    } label: {
+                        Image(systemName: "forward.fill")
+                            .font(.system(size: 9))
+                            .foregroundStyle(.teal.opacity(0.85))
+                    }
+                    .buttonStyle(.plain)
+                    .help(language.isArabic ? "الذكر التالي" : "Next dhikr")
                 }
                 .padding(.horizontal, 10)
                 .frame(height: 36)
@@ -1112,30 +1403,47 @@ private struct DhikrTicker: View {
                         .fill(Color.teal.opacity(0.10))
                         .overlay(
                             Capsule(style: .continuous)
-                                .stroke(Color.teal.opacity(0.14), lineWidth: 1)
+                                .stroke(Color.teal.opacity(showCopiedFeedback ? 0.4 : 0.14), lineWidth: 1)
                         )
                 )
                 .frame(maxWidth: .infinity, alignment: language.isArabic ? .trailing : .leading)
                 .padding(.top, 4)
                 .padding(.trailing, language.isArabic ? 0 : 12)
                 .padding(.leading, language.isArabic ? 12 : 0)
-                .clipShape(
-                    Capsule(style: .continuous)
-                )
-                .transition(
-                    .opacity.combined(with: .move(edge: .top))
-                )
+                .clipShape(Capsule(style: .continuous))
+                .transition(.opacity.combined(with: .move(edge: .top)))
                 .accessibilityLabel(currentText)
                 .task(id: "\(interval)-\(mode.rawValue)-\(isEnabled)") {
                     while !Task.isCancelled {
                         try? await Task.sleep(for: .seconds(interval))
                         guard !Task.isCancelled else { return }
                         await MainActor.run {
-                            withAnimation(.easeInOut(duration: 0.45)) {
-                                index = randomNextIndex()
+                            if !showCopiedFeedback {
+                                withAnimation(.easeInOut(duration: 0.45)) {
+                                    index = randomNextIndex()
+                                }
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    private func copyCurrentText() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(currentText, forType: .string)
+
+        withAnimation {
+            showCopiedFeedback = true
+        }
+
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            await MainActor.run {
+                withAnimation {
+                    showCopiedFeedback = false
                 }
             }
         }
@@ -1156,6 +1464,53 @@ private struct DhikrTicker: View {
     private func randomNextIndex() -> Int {
         let next = rotator.next()
         return DhikrLibrary.entries.firstIndex { $0.arabic == next.arabic } ?? ((index + 1) % DhikrLibrary.entries.count)
+    }
+}
+
+private struct LargeFileRow: View {
+    let item: LargeFileItem
+    let language: AppLanguage
+    let reveal: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "doc.fill")
+                .font(.system(size: 20))
+                .foregroundStyle(.blue)
+
+            VStack(alignment: language.isArabic ? .trailing : .leading, spacing: 2) {
+                Text(item.name)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+
+                Text(item.path)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+
+            Spacer(minLength: 8)
+
+            Text(ByteFormat.string(item.bytes))
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(.primary)
+
+            Button {
+                reveal()
+            } label: {
+                Image(systemName: "magnifyingglass")
+            }
+            .help(L10n.text("showInFinder", language: language))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor))
+        )
     }
 }
 
@@ -1383,10 +1738,16 @@ private struct CategoryRow: View {
             "exclamationmark.triangle"
         case .xcodeDerived:
             "hammer"
+        case .simulatorCache:
+            "iphone.gen3"
         case .developerCaches:
             "terminal"
         case .packageManagerCaches:
             "archivebox"
+        case .dockerCache:
+            "server.rack"
+        case .creativeCache:
+            "paintpalette"
         case .mobileBackups:
             "iphone"
         case .mailDownloads:

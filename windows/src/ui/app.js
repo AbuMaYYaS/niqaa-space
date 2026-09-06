@@ -1,0 +1,518 @@
+// Niqaa Windows UI Controller
+
+let locales = {};
+let dhikrList = [];
+let currentDhikrIndex = 0;
+let currentDhikrTimer = null;
+let currentPrefs = {};
+let scanResults = [];
+let selectedCategoryIDs = new Set();
+let activeTab = 'clean';
+
+// Helper: Format Bytes
+function formatBytes(bytes) {
+  if (!bytes || bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+}
+
+// Helper: Translate Key
+function t(key) {
+  const lang = currentPrefs.language || 'ar';
+  if (locales[lang] && locales[lang][key]) {
+    return locales[lang][key];
+  }
+  if (locales['ar'] && locales['ar'][key]) {
+    return locales['ar'][key];
+  }
+  if (locales['en'] && locales['en'][key]) {
+    return locales['en'][key];
+  }
+  return key;
+}
+
+// Apply Localization to DOM
+function applyTranslations() {
+  const lang = currentPrefs.language || 'ar';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    el.textContent = t(key);
+  });
+
+  const langSelect = document.getElementById('lang-selector');
+  if (langSelect) langSelect.value = lang;
+}
+
+// Dhikr Engine
+function getFilteredDhikrList() {
+  if (!currentPrefs.dhikrSchedule || currentPrefs.dhikrSchedule === 'all') {
+    return dhikrList;
+  }
+
+  const hour = new Date().getHours();
+  let preferredCat = 'general';
+  if (hour >= 4 && hour < 12) {
+    preferredCat = 'morning';
+  } else if (hour >= 15 && hour < 20) {
+    preferredCat = 'evening';
+  } else if (hour >= 20 || hour < 4) {
+    preferredCat = 'night';
+  }
+
+  const filtered = dhikrList.filter(d => d.category === preferredCat || d.category === 'general');
+  return filtered.length > 0 ? filtered : dhikrList;
+}
+
+function updateDhikrDisplay() {
+  const list = getFilteredDhikrList();
+  if (list.length === 0) return;
+
+  if (currentDhikrIndex >= list.length) currentDhikrIndex = 0;
+  if (currentDhikrIndex < 0) currentDhikrIndex = list.length - 1;
+
+  const item = list[currentDhikrIndex];
+  const arEl = document.getElementById('dhikr-text-ar');
+  const enEl = document.getElementById('dhikr-text-en');
+
+  if (arEl) arEl.textContent = item.arabic;
+  if (enEl) enEl.textContent = item.english;
+
+  const mode = currentPrefs.dhikrMode || 'both';
+  if (arEl) arEl.style.display = mode === 'english' ? 'none' : 'inline';
+  if (enEl) enEl.style.display = mode === 'arabic' ? 'none' : 'inline';
+}
+
+function startDhikrTimer() {
+  if (currentDhikrTimer) clearInterval(currentDhikrTimer);
+  const intervalSec = (currentPrefs.dhikrInterval || 5);
+  currentDhikrTimer = setInterval(() => {
+    currentDhikrIndex++;
+    updateDhikrDisplay();
+  }, intervalSec * 1000);
+}
+
+function copyCurrentDhikr() {
+  const list = getFilteredDhikrList();
+  if (list.length === 0) return;
+  const item = list[currentDhikrIndex];
+  const textToCopy = `${item.arabic} - ${item.english}`;
+
+  if (window.api && window.api.copyToClipboard) {
+    window.api.copyToClipboard(textToCopy);
+  } else {
+    navigator.clipboard.writeText(textToCopy);
+  }
+
+  const toast = document.getElementById('dhikr-toast');
+  if (toast) {
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1500);
+  }
+}
+
+// Category Icons Mapping
+function getCategoryIcon(id) {
+  const icons = {
+    userCaches: '📂',
+    temporary: '⚡',
+    logs: '📝',
+    appStore: '🛍️',
+    chromeCache: '🌐',
+    edgeCache: '🧭',
+    otherBrowsers: '🦊',
+    crashReports: '⚠️',
+    prefetch: '🚀',
+    developerCaches: '💻',
+    dockerCache: '🐳',
+    creativeCache: '🎨',
+    trash: '🗑️',
+    installers: '📦',
+    systemUpdates: '🔄'
+  };
+  return icons[id] || '📁';
+}
+
+// Render Categories in Clean Tab
+function renderCategories() {
+  const listContainer = document.getElementById('categories-list');
+  if (!listContainer) return;
+  listContainer.innerHTML = '';
+
+  let totalReclaimable = 0;
+  let totalSelected = 0;
+
+  scanResults.forEach(item => {
+    totalReclaimable += (item.bytes || 0);
+    const isChecked = selectedCategoryIDs.has(item.category.id);
+    if (isChecked && item.canClean) {
+      totalSelected += (item.bytes || 0);
+    }
+
+    const card = document.createElement('div');
+    card.className = `category-card ${!item.canClean ? 'disabled' : ''}`;
+
+    const safetyBadgeClass = item.category.safety || 'safe';
+    const safetyText = t(safetyBadgeClass);
+
+    card.innerHTML = `
+      <div class="card-leading">
+        <input type="checkbox" class="custom-checkbox" data-id="${item.category.id}" ${isChecked ? 'checked' : ''} ${!item.canClean ? 'disabled' : ''}>
+        <span class="category-icon">${getCategoryIcon(item.category.id)}</span>
+        <div class="category-meta">
+          <span class="category-title">${t(item.category.titleKey)}</span>
+          <span class="category-subtitle">${t(item.category.subtitleKey)}</span>
+        </div>
+      </div>
+      <div class="card-trailing">
+        <div style="text-align: end;">
+          <div class="badge-size">${formatBytes(item.bytes)}</div>
+          <div class="badge-count">${item.itemCount || 0} ${t('items')}</div>
+        </div>
+        <span class="badge-safety ${safetyBadgeClass}">${safetyText}</span>
+      </div>
+    `;
+
+    // Toggle Selection
+    const checkbox = card.querySelector('.custom-checkbox');
+    checkbox.addEventListener('click', (e) => e.stopPropagation());
+    checkbox.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        selectedCategoryIDs.add(item.category.id);
+      } else {
+        selectedCategoryIDs.remove ? selectedCategoryIDs.remove(item.category.id) : selectedCategoryIDs.delete(item.category.id);
+      }
+      updateStats();
+    });
+
+    card.addEventListener('click', () => {
+      if (!item.canClean) return;
+      const nextChecked = !selectedCategoryIDs.has(item.category.id);
+      if (nextChecked) {
+        selectedCategoryIDs.add(item.category.id);
+      } else {
+        selectedCategoryIDs.delete(item.category.id);
+      }
+      checkbox.checked = nextChecked;
+      updateStats();
+    });
+
+    listContainer.appendChild(card);
+  });
+
+  // Update stats summary strip
+  document.getElementById('stat-reclaimable').textContent = formatBytes(totalReclaimable);
+  document.getElementById('stat-selected').textContent = formatBytes(totalSelected);
+  document.getElementById('clean-bytes-badge').textContent = formatBytes(totalSelected);
+}
+
+function updateStats() {
+  let totalSelected = 0;
+  scanResults.forEach(item => {
+    if (selectedCategoryIDs.has(item.category.id) && item.canClean) {
+      totalSelected += (item.bytes || 0);
+    }
+  });
+  document.getElementById('stat-selected').textContent = formatBytes(totalSelected);
+  document.getElementById('clean-bytes-badge').textContent = formatBytes(totalSelected);
+}
+
+// Perform Scan
+async function performScan() {
+  const indicator = document.getElementById('scan-progress-indicator');
+  const statusText = document.getElementById('status-text');
+  indicator.classList.remove('hidden');
+  statusText.textContent = t('scanning');
+
+  try {
+    if (window.api) {
+      scanResults = await window.api.scan(currentPrefs.exclusions || []);
+      const diskSpace = await window.api.getDiskSpace();
+      document.getElementById('stat-disk-space').textContent = formatBytes(diskSpace);
+    }
+    statusText.textContent = t('scanComplete');
+  } catch (err) {
+    statusText.textContent = 'خطأ في الفحص';
+  } finally {
+    indicator.classList.add('hidden');
+    renderCategories();
+  }
+}
+
+// Perform Clean
+async function performClean() {
+  const statusText = document.getElementById('status-text');
+  statusText.textContent = t('cleaning');
+
+  const selectedCategories = scanResults
+    .filter(r => selectedCategoryIDs.has(r.category.id) && r.canClean)
+    .map(r => r.category);
+
+  if (selectedCategories.length === 0) {
+    statusText.textContent = t('nothingSelected');
+    return;
+  }
+
+  try {
+    if (window.api) {
+      const summary = await window.api.clean(
+        selectedCategories,
+        currentPrefs.exclusions || [],
+        currentPrefs.cleanupPreference || 'moveToTrash'
+      );
+
+      // Record in history
+      const historyEntry = {
+        date: new Date().toLocaleString(),
+        freed: summary.bytesFreed + summary.bytesMovedToTrash,
+        removed: summary.removedCount,
+        skipped: summary.skippedCount
+      };
+      currentPrefs.history = currentPrefs.history || [];
+      currentPrefs.history.unshift(historyEntry);
+      if (currentPrefs.history.length > 20) currentPrefs.history.pop();
+      await window.api.savePreferences(currentPrefs);
+
+      statusText.textContent = summary.skippedCount > 0 ? t('partialClean') : t('cleanComplete');
+      await performScan();
+      renderHistory();
+    }
+  } catch (err) {
+    statusText.textContent = 'خطأ أثناء التنظيف';
+  }
+}
+
+// RAM Optimizer
+async function refreshRAM() {
+  if (!window.api) return;
+  const ram = await window.api.getRAM();
+  document.getElementById('ram-usage-text').textContent = `${ram.percentUsed}% مستخدم (${formatBytes(ram.used)} / ${formatBytes(ram.total)})`;
+  document.getElementById('ram-progress').style.width = `${ram.percentUsed}%`;
+}
+
+async function optimizeRAM() {
+  const btn = document.getElementById('btn-optimize-ram');
+  btn.textContent = 'جاري التحرير...';
+  if (window.api) {
+    await window.api.optimizeRAM();
+    setTimeout(async () => {
+      await refreshRAM();
+      btn.textContent = t('ramFree');
+    }, 600);
+  }
+}
+
+// Large Files Inspector
+async function loadLargeFiles() {
+  const list = document.getElementById('large-files-list');
+  if (!list) return;
+  list.innerHTML = '<div class="empty-state">جاري فحص المجلدات...</div>';
+
+  if (window.api) {
+    const files = await window.api.getLargeFiles();
+    list.innerHTML = '';
+    if (files.length === 0) {
+      list.innerHTML = `<div class="empty-state">${t('noLargeFiles')}</div>`;
+      return;
+    }
+
+    files.forEach(file => {
+      const row = document.createElement('div');
+      row.className = 'large-file-row';
+      row.innerHTML = `
+        <div class="file-meta-col">
+          <span class="file-name" title="${file.path}">📁 ${file.name}</span>
+          <span class="file-path">${file.path}</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="badge-size" style="color: var(--accent-orange);">${formatBytes(file.bytes)}</span>
+          <button class="btn-reveal" title="${t('showInFinder')}">🔍 عرض</button>
+        </div>
+      `;
+
+      row.querySelector('.btn-reveal').addEventListener('click', () => {
+        window.api.revealInFolder(file.path);
+      });
+
+      list.appendChild(row);
+    });
+  }
+}
+
+// History Renderer
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (!list) return;
+  const history = currentPrefs.history || [];
+  if (history.length === 0) {
+    list.innerHTML = `<div class="empty-state">${t('noHistory')}</div>`;
+    return;
+  }
+
+  list.innerHTML = '';
+  history.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'category-card';
+    card.innerHTML = `
+      <div class="card-leading">
+        <span class="category-icon">✨</span>
+        <div class="category-meta">
+          <span class="category-title">${t('freed')}: ${formatBytes(item.freed)}</span>
+          <span class="category-subtitle">${item.date} • ${item.removed} ${t('items')}</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+// Setup Event Listeners
+function setupEvents() {
+  // Lang selector
+  document.getElementById('lang-selector').addEventListener('change', async (e) => {
+    currentPrefs.language = e.target.value;
+    applyTranslations();
+    updateDhikrDisplay();
+    renderCategories();
+    renderHistory();
+    if (window.api) await window.api.savePreferences(currentPrefs);
+  });
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+
+      btn.classList.add('active');
+      const tabId = btn.getAttribute('data-tab');
+      activeTab = tabId;
+
+      const targetView = document.getElementById(`tab-${tabId}`) || document.getElementById(`tab-${tabId.replace(/([A-Z])/g, '-$1').toLowerCase()}`);
+      if (targetView) targetView.classList.add('active');
+
+      if (tabId === 'largeFiles') loadLargeFiles();
+      if (tabId === 'history') renderHistory();
+    });
+  });
+
+  // Dhikr controls
+  document.getElementById('dhikr-clickable').addEventListener('click', copyCurrentDhikr);
+  document.getElementById('dhikr-prev').addEventListener('click', (e) => {
+    e.stopPropagation();
+    currentDhikrIndex--;
+    updateDhikrDisplay();
+  });
+  document.getElementById('dhikr-next').addEventListener('click', (e) => {
+    e.stopPropagation();
+    currentDhikrIndex++;
+    updateDhikrDisplay();
+  });
+
+  // Scan & Clean buttons
+  document.getElementById('btn-scan').addEventListener('click', performScan);
+  document.getElementById('btn-clean').addEventListener('click', () => {
+    document.getElementById('confirm-modal').classList.remove('hidden');
+  });
+  document.getElementById('btn-cancel-clean').addEventListener('click', () => {
+    document.getElementById('confirm-modal').classList.add('hidden');
+  });
+  document.getElementById('btn-execute-clean').addEventListener('click', () => {
+    document.getElementById('confirm-modal').classList.add('hidden');
+    performClean();
+  });
+
+  // Select all / Deselect all
+  document.getElementById('btn-select-all').addEventListener('click', () => {
+    scanResults.filter(r => r.canClean).forEach(r => selectedCategoryIDs.add(r.category.id));
+    renderCategories();
+  });
+  document.getElementById('btn-deselect-all').addEventListener('click', () => {
+    selectedCategoryIDs.clear();
+    renderCategories();
+  });
+
+  // RAM
+  document.getElementById('btn-optimize-ram').addEventListener('click', optimizeRAM);
+
+  // Large files refresh
+  document.getElementById('btn-scan-large-files').addEventListener('click', loadLargeFiles);
+
+  // Close window
+  document.getElementById('btn-close-window').addEventListener('click', () => {
+    if (window.api) window.api.closeWindow();
+  });
+
+  // Quit
+  document.getElementById('btn-quit-app').addEventListener('click', () => {
+    if (window.api) window.api.quitApp();
+  });
+
+  // Settings Toggles
+  const bindCheckbox = (id, key) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.checked = !!currentPrefs[key];
+    el.addEventListener('change', async () => {
+      currentPrefs[key] = el.checked;
+      if (window.api) await window.api.savePreferences(currentPrefs);
+      if (key === 'dhikrEnabled') {
+        document.getElementById('dhikr-ticker').style.display = el.checked ? 'flex' : 'none';
+      }
+    });
+  };
+
+  bindCheckbox('setting-tray-space', 'showMenuBarSpace');
+  bindCheckbox('setting-hotkey', 'globalHotkeyEnabled');
+  bindCheckbox('setting-auto-scan', 'autoScanAtLaunch');
+  bindCheckbox('setting-low-disk-alert', 'lowDiskAlert');
+  bindCheckbox('setting-dhikr-enabled', 'dhikrEnabled');
+  bindCheckbox('setting-dhikr-reminder', 'dhikrReminderEnabled');
+  bindCheckbox('setting-dhikr-sound', 'dhikrSoundEnabled');
+
+  document.getElementById('setting-cleanup-mode').addEventListener('change', async (e) => {
+    currentPrefs.cleanupPreference = e.target.value;
+    if (window.api) await window.api.savePreferences(currentPrefs);
+  });
+
+  document.getElementById('setting-dhikr-schedule').addEventListener('change', async (e) => {
+    currentPrefs.dhikrSchedule = e.target.value;
+    updateDhikrDisplay();
+    if (window.api) await window.api.savePreferences(currentPrefs);
+  });
+}
+
+// Initial Boot
+async function init() {
+  try {
+    // Load locales & dhikr data
+    const locRes = await fetch('../locales.json');
+    locales = await locRes.json();
+
+    const dhikrRes = await fetch('../dhikrData.json');
+    dhikrList = await dhikrRes.json();
+  } catch (err) {
+    console.warn('Fetched offline data fallback:', err);
+  }
+
+  if (window.api) {
+    currentPrefs = await window.api.getPreferences();
+  }
+
+  applyTranslations();
+  setupEvents();
+  updateDhikrDisplay();
+  startDhikrTimer();
+  refreshRAM();
+  performScan();
+
+  // Periodic RAM refresh
+  setInterval(refreshRAM, 5000);
+}
+
+window.addEventListener('DOMContentLoaded', init);

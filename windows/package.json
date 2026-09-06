@@ -1,0 +1,22 @@
+{
+  "name": "niqaa-windows",
+  "productName": "Niqaa",
+  "version": "2.1.0",
+  "description": "منظف حقيقي وخفيف من شريط المهام مع الأذكار لنظام ويندوز | Lightweight taskbar cleaner and dhikr for Windows",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-packager . Niqaa --platform=win32 --arch=x64 --out=dist --overwrite",
+    "dist": "electron-builder --win"
+  },
+  "keywords": [
+    "cleaner",
+    "windows",
+    "dhikr",
+    "privacy",
+    "system-tray",
+    "niqaa"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

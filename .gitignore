@@ -12,3 +12,5 @@ DerivedData/
 *.swp
 *.swo
 LocalAssets/
+node_modules/
+windows/dist/

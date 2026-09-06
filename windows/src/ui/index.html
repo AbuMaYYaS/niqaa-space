@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Niqaa - نقاء</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="theme-dark">
+  <div id="app" class="panel-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-main">
+        <div class="title-group">
+          <div class="title-row">
+            <span class="app-logo">🍃</span>
+            <h1 class="app-title" data-i18n="app.title">نقاء</h1>
+            <span class="app-badge">Windows</span>
+          </div>
+          <p class="app-tagline" data-i18n="app.tagline">منظف حقيقي وخفيف من شريط المهام لاسترجاع المساحة بأمان.</p>
+        </div>
+        <div class="header-controls">
+          <select id="lang-selector" class="select-picker">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+          <button id="btn-close-window" class="icon-btn-close" title="إغلاق">✕</button>
+        </div>
+      </div>
+
+      <!-- Dhikr Ticker -->
+      <div id="dhikr-ticker" class="dhikr-ticker">
+        <div class="dhikr-content" id="dhikr-clickable" title="انقر لنسخ الذكر">
+          <span class="dhikr-icon">✨</span>
+          <span id="dhikr-text-ar" class="dhikr-text ar">سبحان الله وبحمده</span>
+          <span id="dhikr-text-en" class="dhikr-text en">Glory and praise be to Allah</span>
+        </div>
+        <div class="dhikr-actions">
+          <button id="dhikr-prev" class="ticker-btn" title="السابق">‹</button>
+          <button id="dhikr-next" class="ticker-btn" title="التالي">›</button>
+        </div>
+        <div id="dhikr-toast" class="dhikr-toast" data-i18n="copied">تم النسخ للحافظة</div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-bar">
+      <button class="tab-btn active" data-tab="clean">
+        <span class="tab-icon">🧹</span>
+        <span class="tab-label" data-i18n="tab.clean">تنظيف</span>
+      </button>
+      <button class="tab-btn" data-tab="preview">
+        <span class="tab-icon">🔍</span>
+        <span class="tab-label" data-i18n="tab.preview">معاينة</span>
+      </button>
+      <button class="tab-btn" data-tab="largeFiles">
+        <span class="tab-icon">📦</span>
+        <span class="tab-label" data-i18n="tab.largeFiles">ملفات كبيرة</span>
+      </button>
+      <button class="tab-btn" data-tab="history">
+        <span class="tab-icon">📜</span>
+        <span class="tab-label" data-i18n="tab.history">السجل</span>
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <span class="tab-icon">⚙️</span>
+        <span class="tab-label" data-i18n="tab.settings">الإعدادات</span>
+      </button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="panel-content">
+      <!-- TAB 1: CLEAN -->
+      <section id="tab-clean" class="tab-view active">
+        <!-- Stats summary strip -->
+        <div class="stats-strip">
+          <div class="stat-box">
+            <span class="stat-label" data-i18n="available">المتاح</span>
+            <span id="stat-disk-space" class="stat-val">--</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" data-i18n="reclaimable">المكتشف</span>
+            <span id="stat-reclaimable" class="stat-val">0 B</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label" data-i18n="selected">المحدد</span>
+            <span id="stat-selected" class="stat-val highlight">0 B</span>
+          </div>
+        </div>
+
+        <!-- RAM Quick Optimizer -->
+        <div class="ram-strip">
+          <div class="ram-info">
+            <span class="ram-icon">⚡</span>
+            <span class="ram-title" data-i18n="ramOptimizer">تحرير الذاكرة العشوائية</span>
+            <span id="ram-usage-text" class="ram-usage">--% مستخدم</span>
+          </div>
+          <div class="ram-bar-wrap">
+            <div id="ram-progress" class="ram-progress" style="width: 45%;"></div>
+          </div>
+          <button id="btn-optimize-ram" class="btn-sm btn-ram" data-i18n="ramFree">تحرير الرام</button>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="quick-actions-bar">
+          <div class="selection-btns">
+            <button id="btn-select-all" class="link-btn" data-i18n="selectAll">تحديد الكل</button>
+            <span class="sep">•</span>
+            <button id="btn-deselect-all" class="link-btn" data-i18n="deselectAll">إلغاء التحديد</button>
+          </div>
+          <div id="scan-progress-indicator" class="scan-indicator hidden">
+            <div class="spinner"></div>
+            <span data-i18n="scanning">جاري الفحص...</span>
+          </div>
+        </div>
+
+        <!-- Categories List -->
+        <div id="categories-list" class="scroll-list">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- TAB 2: PREVIEW -->
+      <section id="tab-preview" class="tab-view">
+        <div class="preview-header">
+          <label data-i18n="category">القسم:</label>
+          <select id="preview-category-select" class="select-picker"></select>
+          <button id="btn-refresh-preview" class="btn-sm" data-i18n="refresh">تحديث</button>
+        </div>
+        <div id="preview-items-list" class="scroll-list">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- TAB 3: LARGE FILES -->
+      <section id="tab-large-files" class="tab-view">
+        <div class="safe-notice-card">
+          <span class="notice-icon">🛡️</span>
+          <div class="notice-text">
+            <h4 data-i18n="safeInspection">فاحص آمن للملفات الكبيرة (>100MB)</h4>
+            <p data-i18n="safeInspectionDesc">لأمانك الكامل، لا يحتوي هذا التبويب على زر حذف تلقائي. يمكنك استعراض الملف في مستكشف الملفات والتحقق منه بنفسك.</p>
+          </div>
+          <button id="btn-scan-large-files" class="btn-sm" data-i18n="refresh">فحص الآن</button>
+        </div>
+        <div id="large-files-list" class="scroll-list">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- TAB 4: HISTORY -->
+      <section id="tab-history" class="tab-view">
+        <div class="history-header">
+          <h3 data-i18n="history">سجل التنظيف</h3>
+          <button id="btn-export-report" class="btn-sm" data-i18n="exportReport">تصدير التقرير</button>
+        </div>
+        <div id="history-list" class="scroll-list">
+          <div class="empty-state" data-i18n="noHistory">لا يوجد سجل تنظيف حتى الآن.</div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETTINGS -->
+      <section id="tab-settings" class="tab-view">
+        <div class="settings-scroll scroll-list">
+          <!-- General -->
+          <div class="settings-group">
+            <h4 class="settings-group-title" data-i18n="general">عام</h4>
+            <div class="setting-row">
+              <span data-i18n="showMenuBarSpace">إظهار المساحة الحرة في شريط المهام</span>
+              <input type="checkbox" id="setting-tray-space" checked>
+            </div>
+            <div class="setting-row">
+              <span data-i18n="globalHotkey">اختصار الكيبورد العام (Ctrl+Shift+N)</span>
+              <input type="checkbox" id="setting-hotkey" checked>
+            </div>
+            <div class="setting-row">
+              <span data-i18n="autoScanAtLaunch">الفحص التلقائي عند الفتح</span>
+              <input type="checkbox" id="setting-auto-scan">
+            </div>
+            <div class="setting-row">
+              <span data-i18n="lowDiskAlert">تنبيه عند انخفاض المساحة (<15GB)</span>
+              <input type="checkbox" id="setting-low-disk-alert" checked>
+            </div>
+          </div>
+
+          <!-- Cleanup Safety -->
+          <div class="settings-group">
+            <h4 class="settings-group-title" data-i18n="cleanupSafety">أمان التنظيف</h4>
+            <div class="setting-row">
+              <span data-i18n="cleanupMode">طريقة التنظيف</span>
+              <select id="setting-cleanup-mode" class="select-picker">
+                <option value="moveToTrash" data-i18n="cleanupMode.moveToTrash">نقل لسلة المحذوفات</option>
+                <option value="permanentDelete" data-i18n="cleanupMode.permanentDelete">حذف نهائي</option>
+              </select>
+            </div>
+            <p class="setting-desc" data-i18n="cleanupMode.moveToTrash.help">يتم نقل العناصر المحددة إلى سلة المحذوفات بأمان، ويمكنك استرجاعها في أي وقت.</p>
+          </div>
+
+          <!-- Dhikr Settings -->
+          <div class="settings-group">
+            <h4 class="settings-group-title" data-i18n="dhikr">الأذكار</h4>
+            <div class="setting-row">
+              <span data-i18n="showDhikr">إظهار شريط الأذكار</span>
+              <input type="checkbox" id="setting-dhikr-enabled" checked>
+            </div>
+            <div class="setting-row">
+              <span data-i18n="dhikrReminder">إظهار تنبيهات الأذكار (Toast)</span>
+              <input type="checkbox" id="setting-dhikr-reminder" checked>
+            </div>
+            <div class="setting-row">
+              <span data-i18n="dhikrSound">تشغيل صوت مع التنبيه</span>
+              <input type="checkbox" id="setting-dhikr-sound">
+            </div>
+            <div class="setting-row">
+              <span data-i18n="dhikrSchedule">توقيت الأذكار الذكي</span>
+              <select id="setting-dhikr-schedule" class="select-picker">
+                <option value="timeOfDay" data-i18n="dhikrSchedule.timeOfDay">بحسب الوقت (صباح/مساء/نوم)</option>
+                <option value="all" data-i18n="dhikrSchedule.all">جميع الأذكار</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <span data-i18n="dhikrReminderEvery">تذكير كل (دقائق)</span>
+              <input type="number" id="setting-dhikr-minutes" min="1" max="60" value="5" class="num-input">
+            </div>
+          </div>
+
+          <!-- About -->
+          <div class="settings-group">
+            <h4 class="settings-group-title">حول نقاء</h4>
+            <p class="about-text" data-i18n="about.body">تطبيق Windows ثنائي اللغة للتنظيف والأذكار من شريط المهام.</p>
+            <div class="about-footer">
+              <span>الإصدار 2.1.0</span>
+              <button id="btn-quit-app" class="btn-sm btn-danger" data-i18n="quit">خروج</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-status">
+        <span id="status-text" data-i18n="ready">جاهز</span>
+      </div>
+      <div class="footer-actions">
+        <button id="btn-scan" class="btn-secondary" data-i18n="scan">فحص</button>
+        <button id="btn-clean" class="btn-primary">
+          <span data-i18n="clean">تنظيف المحدد</span>
+          <span id="clean-bytes-badge" class="badge-count">0 B</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Clean Confirmation Modal -->
+    <div id="confirm-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h3 data-i18n="confirmTitle">تنظيف العناصر المحددة؟</h3>
+        <p data-i18n="confirmMessage">سيتم التعامل مع الأقسام المحددة حسب طريقة التنظيف المختارة. التطبيقات المفتوحة محمية تلقائياً.</p>
+        <div class="modal-actions">
+          <button id="btn-cancel-clean" class="btn-secondary" data-i18n="cancel">إلغاء</button>
+          <button id="btn-execute-clean" class="btn-danger" data-i18n="confirmClean">تنظيف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

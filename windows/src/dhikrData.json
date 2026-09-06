@@ -1,0 +1,777 @@
+[
+  {
+    "arabic": "سبحان الله",
+    "english": "Glory be to Allah",
+    "category": "general"
+  },
+  {
+    "arabic": "الحمد لله",
+    "english": "All praise belongs to Allah",
+    "category": "general"
+  },
+  {
+    "arabic": "الله أكبر",
+    "english": "Allah is the Greatest",
+    "category": "general"
+  },
+  {
+    "arabic": "لا إله إلا الله",
+    "english": "There is no god but Allah",
+    "category": "general"
+  },
+  {
+    "arabic": "أستغفر الله",
+    "english": "I seek Allah's forgiveness",
+    "category": "general"
+  },
+  {
+    "arabic": "سبحان الله وبحمده",
+    "english": "Glory and praise be to Allah",
+    "category": "general"
+  },
+  {
+    "arabic": "سبحان الله العظيم",
+    "english": "Glory be to Allah, the Magnificent",
+    "category": "general"
+  },
+  {
+    "arabic": "لا حول ولا قوة إلا بالله",
+    "english": "There is no power or strength except through Allah",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم صل وسلم على نبينا محمد",
+    "english": "O Allah, send peace and blessings upon Muhammad",
+    "category": "general"
+  },
+  {
+    "arabic": "أستغفر الله وأتوب إليه",
+    "english": "I seek Allah's forgiveness and turn to Him",
+    "category": "general"
+  },
+  {
+    "arabic": "حسبي الله ونعم الوكيل",
+    "english": "Allah is sufficient for me, and He is the best disposer",
+    "category": "general"
+  },
+  {
+    "arabic": "رضيت بالله ربًا وبالإسلام دينًا وبمحمد ﷺ نبيًا",
+    "english": "I am pleased with Allah as Lord, Islam as religion, and Muhammad as Prophet",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إنك عفو تحب العفو فاعف عني",
+    "english": "O Allah, You are Pardoning and love pardon, so pardon me",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار",
+    "english": "Our Lord, give us good in this world and the next, and protect us from the Fire",
+    "category": "general"
+  },
+  {
+    "arabic": "رب اغفر لي وتب علي إنك أنت التواب الرحيم",
+    "english": "My Lord, forgive me and accept my repentance",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم أعني على ذكرك وشكرك وحسن عبادتك",
+    "english": "O Allah, help me remember You, thank You, and worship You well",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك الهدى والتقى والعفاف والغنى",
+    "english": "O Allah, I ask You for guidance, piety, chastity, and sufficiency",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم يا مقلب القلوب ثبت قلبي على دينك",
+    "english": "O Turner of hearts, keep my heart firm upon Your religion",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا ظلمنا أنفسنا وإن لم تغفر لنا وترحمنا لنكونن من الخاسرين",
+    "english": "Our Lord, we wronged ourselves; if You do not forgive us and have mercy on us, we will be lost",
+    "category": "general"
+  },
+  {
+    "arabic": "رب اشرح لي صدري ويسر لي أمري",
+    "english": "My Lord, expand my chest and ease my task",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أعوذ بك من الهم والحزن",
+    "english": "O Allah, I seek refuge in You from worry and grief",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أعوذ بك من العجز والكسل",
+    "english": "O Allah, I seek refuge in You from incapacity and laziness",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أعوذ بك من الجبن والبخل",
+    "english": "O Allah, I seek refuge in You from cowardice and miserliness",
+    "category": "general"
+  },
+  {
+    "arabic": "يا حي يا قيوم برحمتك أستغيث",
+    "english": "O Ever-Living, Sustainer, by Your mercy I seek help",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم أصلح لي شأني كله",
+    "english": "O Allah, set right all my affairs",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم لا تكلني إلى نفسي طرفة عين",
+    "english": "O Allah, do not leave me to myself for even a blink",
+    "category": "general"
+  },
+  {
+    "arabic": "رب زدني علمًا",
+    "english": "My Lord, increase me in knowledge",
+    "category": "general"
+  },
+  {
+    "arabic": "رب هب لي حكمًا وألحقني بالصالحين",
+    "english": "My Lord, grant me wisdom and join me with the righteous",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم بارك لي في وقتي وعملي",
+    "english": "O Allah, bless my time and work",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعل القرآن ربيع قلبي",
+    "english": "O Allah, make the Quran the spring of my heart",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم نور قلبي وسمعي وبصري",
+    "english": "O Allah, illuminate my heart, hearing, and sight",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك العفو والعافية",
+    "english": "O Allah, I ask You for pardon and well-being",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم احفظني من بين يدي ومن خلفي",
+    "english": "O Allah, protect me from before me and behind me",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم ارزقني رزقًا طيبًا مباركًا",
+    "english": "O Allah, grant me good and blessed provision",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اغفر للمؤمنين والمؤمنات",
+    "english": "O Allah, forgive the believing men and women",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا تقبل منا إنك أنت السميع العليم",
+    "english": "Our Lord, accept from us; You are the Hearing, the Knowing",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعلني من التوابين واجعلني من المتطهرين",
+    "english": "O Allah, make me among those who repent and purify themselves",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك الجنة وأعوذ بك من النار",
+    "english": "O Allah, I ask You for Paradise and seek refuge from the Fire",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك حسن الخاتمة",
+    "english": "O Allah, I ask You for a good ending",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك قلبًا سليمًا",
+    "english": "O Allah, I ask You for a sound heart",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعل عملي خالصًا لوجهك",
+    "english": "O Allah, make my work sincere for Your sake",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم انفعني بما علمتني وعلمني ما ينفعني",
+    "english": "O Allah, benefit me with what You taught me and teach me what benefits me",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك من فضلك ورحمتك",
+    "english": "O Allah, I ask from Your bounty and mercy",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا آتنا من لدنك رحمة وهيئ لنا من أمرنا رشدًا",
+    "english": "Our Lord, grant us mercy from Yourself and guide our affair",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اكفني بحلالك عن حرامك",
+    "english": "O Allah, suffice me with what is lawful over what is unlawful",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم طهر قلبي من النفاق",
+    "english": "O Allah, purify my heart from hypocrisy",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعل لساني عامرًا بذكرك",
+    "english": "O Allah, keep my tongue alive with Your remembrance",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعلني لك شاكرًا لك ذاكرًا",
+    "english": "O Allah, make me grateful to You and remembering You",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم سلم قلبي من الحسد والغل",
+    "english": "O Allah, protect my heart from envy and resentment",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعلني مباركًا أينما كنت",
+    "english": "O Allah, make me blessed wherever I am",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اهدني وسددني",
+    "english": "O Allah, guide me and keep me upright",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم ألهمني رشدي وقني شر نفسي",
+    "english": "O Allah, inspire my right guidance and protect me from myself",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعل خير عمري آخره",
+    "english": "O Allah, make the best of my life its end",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعل خير عملي خواتمه",
+    "english": "O Allah, make the best of my deeds their endings",
+    "category": "general"
+  },
+  {
+    "arabic": "سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت",
+    "english": "Glory and praise be to You, O Allah; I bear witness there is no god but You",
+    "category": "general"
+  },
+  {
+    "arabic": "سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته",
+    "english": "Glory and praise be to Allah, as many times as the number of His creation, in accordance with His pleasure, equal to the weight of His Throne, and the ink of His words",
+    "category": "general"
+  },
+  {
+    "arabic": "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
+    "english": "There is no god but Allah alone, with no partner; to Him belongs the dominion and praise, and He has power over all things",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك علمًا نافعًا، ورزقًا طيبًا، وعملًا متقبلًا",
+    "english": "O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds",
+    "category": "general"
+  },
+  {
+    "arabic": "يا مقلب القلوب والأبصار ثبت قلبي على طاعتك",
+    "english": "O Turner of hearts and sights, keep my heart firm upon Your obedience",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أعوذ بك من زوال نعمتك، وتحول عافيتك، وفجاءة نقمتك، وجميع سخطك",
+    "english": "O Allah, I seek refuge in You from the withdrawal of Your blessing, the loss of well-being, the sudden onset of Your wrath, and all Your displeasure",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إنك عفو كريم تحب العفو فاعف عني",
+    "english": "O Allah, You are Pardoning, Generous, and love to pardon, so pardon me",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم يسر لي الخير حيث كان ثم ارضني به",
+    "english": "O Allah, facilitate good for me wherever it may be, then make me content with it",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك البركة في أهلي ومالي وعملي",
+    "english": "O Allah, I ask You for blessing in my family, wealth, and work",
+    "category": "general"
+  },
+  {
+    "arabic": "رب أنزلني منزلًا مباركًا وأنت خير المنزلين",
+    "english": "My Lord, settle me in a blessed landing place, for You are the best to settle us",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا هب لنا من أزواجنا وذرياتنا قرة أعين واجعلنا للمتقين إمامًا",
+    "english": "Our Lord, grant us from among our spouses and offspring comfort to our eyes and make us leaders for the righteous",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أعوذ بك من جهد البلاء، ودرك الشقاء، وسوء القضاء، وشماتة الأعداء",
+    "english": "O Allah, I seek refuge in You from severe trials, the clutches of misery, an evil decree, and the malicious joy of enemies",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم حبب إلينا الإيمان وزينه في قلوبنا",
+    "english": "O Allah, make faith dear to us and beautify it in our hearts",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعلنا هداة مهتدين غير ضالين ولا مضلين",
+    "english": "O Allah, make us guides who are rightly guided, neither going astray nor leading others astray",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم قنعني بما رزقتني وبارك لي فيه",
+    "english": "O Allah, make me content with what You have provided me and bless it for me",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك خير المسألة وخير الدعاء وخير النجاح",
+    "english": "O Allah, I ask You for the best request, the best supplication, and the best success",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم ألف بين قلوبنا وأصلح ذات بيننا",
+    "english": "O Allah, reconcile our hearts and make peace between us",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أعوذ بك من شر ما عملت ومن شر ما لم أعمل",
+    "english": "O Allah, I seek refuge in You from the evil of what I have done and what I have not done",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك إيمانًا دائمًا وقلبًا خاشعًا",
+    "english": "O Allah, I ask You for enduring faith and a humble heart",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعلني صبورًا واجعلني شكورًا",
+    "english": "O Allah, make me patient and make me grateful",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعلني في عيني صغيرًا وفي أعين الناس كبيرًا",
+    "english": "O Allah, make me humble in my own eyes and honorable in the eyes of others",
+    "category": "general"
+  },
+  {
+    "arabic": "سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر",
+    "english": "Glory be to Allah, all praise belongs to Allah, there is no god but Allah, and Allah is the Greatest",
+    "category": "general"
+  },
+  {
+    "arabic": "لا إله إلا أنت سبحانك إني كنت من الظالمين",
+    "english": "There is no god but You, glory be to You; indeed, I have been of the wrongdoers",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك الثبات في الأمر، والعزيمة على الرشد",
+    "english": "O Allah, I ask You for steadfastness in all affairs and resolve for right guidance",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم احفظ بلادنا وبارك في أرزاقنا",
+    "english": "O Allah, protect our homeland and bless our sustenance",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اشفِ مرضانا وعافِ مبتلانا وارحم موتانا",
+    "english": "O Allah, heal our sick, relieve our afflicted, and have mercy on our deceased",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا لا تزغ قلوبنا بعد إذ هديتنا وهب لنا من لدنك رحمة",
+    "english": "Our Lord, let not our hearts deviate after You have guided us, and grant us mercy from Yourself",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم املأ قلوبنا نورًا ويقينًا وسكينة",
+    "english": "O Allah, fill our hearts with light, certainty, and serenity",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أعوذ بك من قهر الرجال وغلبة الدين",
+    "english": "O Allah, I seek refuge in You from the burden of debt and the oppression of men",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك العافية في ديني ودنياي وأهلي ومالي",
+    "english": "O Allah, I ask You for well-being in my religion, worldly life, family, and wealth",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم استر عوراتي وآمن روعاتي",
+    "english": "O Allah, conceal my faults and calm my fears",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم احفظني من فوقي وأعوذ بعظمتك أن أغتال من تحتي",
+    "english": "O Allah, protect me from above, and I seek refuge in Your greatness from being struck from beneath",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك الفردوس الأعلى من الجنة",
+    "english": "O Allah, I ask You for Al-Firdaws, the highest rank of Paradise",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم أجرني من النار",
+    "english": "O Allah, save me from the Fire",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعلني من الذاكرين لك كثيرًا والذاكرات",
+    "english": "O Allah, make me among the men and women who remember You often",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم أصلح لي ديني الذي هو عصمة أمري",
+    "english": "O Allah, set right for me my religion which is the safeguard of my affairs",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم أصلح لي دنياي التي فيها معاشي",
+    "english": "O Allah, set right for me my worldly life in which is my livelihood",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم أصلح لي آخرتي التي فيها معادي",
+    "english": "O Allah, set right for me my Hereafter to which is my return",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعل الحياة زيادة لي في كل خير",
+    "english": "O Allah, make life an increase for me in every good",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعل الموت راحة لي من كل شر",
+    "english": "O Allah, make death a relief for me from every evil",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أعوذ بك من علم لا ينفع، وقلب لا يخشع، ودعاء لا يستجاب له",
+    "english": "O Allah, I seek refuge in You from knowledge that does not benefit, a heart that does not fear, and a prayer that is not answered",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم أعطنا ولا تحرمنا، وزدنا ولا تنقصنا",
+    "english": "O Allah, grant us and do not withhold from us, increase us and do not diminish us",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اختم بالصالحات أعمالنا",
+    "english": "O Allah, seal our deeds with righteous endings",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم يسر أمورنا واشرح صدورنا",
+    "english": "O Allah, ease our affairs and expand our chests",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم بارك لنا في أسماعنا وأبصارنا وقواتنا",
+    "english": "O Allah, bless us in our hearing, our sight, and our strength",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا وسعت كل شيء رحمة وعلمًا فاغفر للذين تابوا",
+    "english": "Our Lord, You have encompassed all things in mercy and knowledge, so forgive those who repent",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك حبك وحب من يحبك وحب كل عمل يقربني إلى حبك",
+    "english": "O Allah, I ask You for Your love, the love of those who love You, and the love of every deed that brings me closer to Your love",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم انصر الحق وأهله في كل مكان",
+    "english": "O Allah, grant victory to truth and its people everywhere",
+    "category": "general"
+  },
+  {
+    "arabic": "رب أوزعني أن أشكر نعمتك التي أنعمت علي وعلى والدي",
+    "english": "My Lord, enable me to be grateful for Your favor which You have bestowed upon me and upon my parents",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم أدخلنا مدخل صدق وأخرجنا مخرج صدق واجعل لنا من لدنك سلطانًا نصيرًا",
+    "english": "Our Lord, cause us to enter a sound entrance and exit a sound exit, and grant us from Yourself a supporting authority",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إنا نسألك من الخير كله عاجله وآجله",
+    "english": "O Allah, we ask You for all good, both now and in the future",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور",
+    "english": "O Allah, by You we enter the morning, by You we enter the evening, by You we live, by You we die, and to You is the resurrection",
+    "category": "morning"
+  },
+  {
+    "arabic": "اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير",
+    "english": "O Allah, by You we enter the evening, by You we enter the morning, by You we live, by You we die, and to You is the final return",
+    "category": "morning"
+  },
+  {
+    "arabic": "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له",
+    "english": "We have entered the morning and the kingdom belongs to Allah; all praise is for Allah; there is no god but Allah alone, with no partner",
+    "category": "morning"
+  },
+  {
+    "arabic": "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له",
+    "english": "We have entered the evening and the kingdom belongs to Allah; all praise is for Allah; there is no god but Allah alone, with no partner",
+    "category": "evening"
+  },
+  {
+    "arabic": "أصبحنا على فطرة الإسلام وعلى كلمة الإخلاص وعلى دين نبينا محمد ﷺ",
+    "english": "We have entered the morning upon the natural disposition of Islam, the word of sincere faith, and the religion of our Prophet Muhammad",
+    "category": "morning"
+  },
+  {
+    "arabic": "اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر",
+    "english": "O Allah, whatever blessing I or any of Your creation have entered the morning with is from You alone with no partner; so to You belongs all praise and gratitude",
+    "category": "morning"
+  },
+  {
+    "arabic": "اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر",
+    "english": "O Allah, whatever blessing I or any of Your creation have entered the evening with is from You alone with no partner; so to You belongs all praise and gratitude",
+    "category": "evening"
+  },
+  {
+    "arabic": "اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري",
+    "english": "O Allah, grant well-being to my body; O Allah, grant well-being to my hearing; O Allah, grant well-being to my sight",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر",
+    "english": "O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave",
+    "category": "general"
+  },
+  {
+    "arabic": "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",
+    "english": "In the name of Allah, with Whose name nothing can cause harm in the earth or in the heavens, and He is the All-Hearing, All-Knowing",
+    "category": "general"
+  },
+  {
+    "arabic": "أعوذ بكلمات الله التامات من شر ما خلق",
+    "english": "I seek refuge in the perfect words of Allah from the evil of what He has created",
+    "category": "general"
+  },
+  {
+    "arabic": "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم",
+    "english": "Allah is sufficient for me; there is no god but Him; upon Him I have relied, and He is the Lord of the Great Throne",
+    "category": "general"
+  },
+  {
+    "arabic": "يا ودود يا ذا العرش المجيد، يا فعال لما تريد",
+    "english": "O Loving One, Lord of the Glorious Throne, O Doer of whatever You will",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك بنور وجهك الذي أشرقت له الظلمات",
+    "english": "O Allah, I ask You by the light of Your Countenance that has illuminated all darkness",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعل لي في قلبي نورًا، وفي لساني نورًا، وفي سمعي نورًا، وفي بصري نورًا",
+    "english": "O Allah, place light in my heart, light on my tongue, light in my hearing, and light in my sight",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعل من فوقي نورًا ومن تحتي نورًا، وأعظم لي نورًا",
+    "english": "O Allah, place light above me and light below me, and magnify light for me",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم ارزقنا شفاعة نبينا محمد ﷺ",
+    "english": "O Allah, bless us with the intercession of our Prophet Muhammad",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم باعد بيني وبين خطاياي كما باعدت بين المشرق والمغرب",
+    "english": "O Allah, distance me from my sins as You have distanced the East from the West",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم نقني من خطاياي كما ينقى الثوب الأبيض من الدنس",
+    "english": "O Allah, purify me from my sins as a white garment is purified from dirt",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اغسلني من خطاياي بالثلج والماء والبرد",
+    "english": "O Allah, wash away my sins with snow, water, and hail",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت",
+    "english": "O Allah, You are my Lord; there is no god but You; You created me and I am Your servant, and I abide by Your covenant as best I can",
+    "category": "general"
+  },
+  {
+    "arabic": "أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت",
+    "english": "I acknowledge before You Your favor upon me, and I acknowledge my sin; so forgive me, for none forgives sins except You",
+    "category": "general"
+  },
+  {
+    "arabic": "رب اغفر وارحم وأنت خير الراحمين",
+    "english": "My Lord, forgive and have mercy, for You are the best of the merciful",
+    "category": "general"
+  },
+  {
+    "arabic": "رب لا تذرني فردًا وأنت خير الوارثين",
+    "english": "My Lord, leave me not alone, and You are the best of inheritors",
+    "category": "general"
+  },
+  {
+    "arabic": "رب إني لما أنزلت إلي من خير فقير",
+    "english": "My Lord, indeed I am in desperate need of whatever good You would send down to me",
+    "category": "general"
+  },
+  {
+    "arabic": "رب ابنِ لي عندك بيتًا في الجنة",
+    "english": "My Lord, build for me near You a home in Paradise",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا أفرغ علينا صبرًا وتوفنا مسلمين",
+    "english": "Our Lord, pour out upon us patience and let us die as Muslims",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا لا تؤاخذنا إن نسينا أو أخطأنا",
+    "english": "Our Lord, do not hold us accountable if we forget or make a mistake",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا ولا تحمل علينا إصرًا كما حملته على الذين من قبلنا",
+    "english": "Our Lord, lay not upon us a burden like that which You laid upon those before us",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا ولا تحملنا ما لا طاقة لنا به، واعف عنا واغفر لنا وارحمنا",
+    "english": "Our Lord, burden us not with that which we have no ability to bear; and pardon us, forgive us, and have mercy upon us",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك الثبات عند السؤال",
+    "english": "O Allah, I ask You for steadfastness when questioned",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم أظلنا تحت ظل عرشك يوم لا ظل إلا ظلك",
+    "english": "O Allah, shade us beneath the shade of Your Throne on the Day when there is no shade but Yours",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اجعلنا من ورثة جنة النعيم",
+    "english": "O Allah, make us inheritors of the Garden of Delight",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم فرج هم المهمومين، ونفس كرب المكروبين، واقضِ الدين عن المدينين",
+    "english": "O Allah, relieve the distress of those in hardship, dispel the grief of the afflicted, and settle the debts of those in debt",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أسألك حسن الخاتمة والتوفيق لما تحب وترضى",
+    "english": "O Allah, I ask You for a good end and success in what You love and are pleased with",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم يسر حسابنا ويمّن كتابنا وثبت على الصراط أقدامنا",
+    "english": "O Allah, ease our account, place our record in our right hand, and make our feet firm on the Bridge",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم ارزقنا الإخلاص في القول والعمل",
+    "english": "O Allah, grant us sincerity in speech and deed",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إنا نعوذ بك أن نشرك بك شيئًا نعلمه، ونستغفرك لما لا نعلمه",
+    "english": "O Allah, we seek refuge in You from associating anything with You knowingly, and we ask Your forgiveness for what we do not know",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم إني أعوذ بك من وسواس الصدر وشتات الأمر",
+    "english": "O Allah, I seek refuge in You from whisperings in the chest and dispersion of affairs",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اهدني لأحسن الأخلاق لا يهدي لأحسنها إلا أنت",
+    "english": "O Allah, guide me to the best character; none can guide to the best of it except You",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم لبيك لا شريك لك لبيك، إن الحمد والنعمة لك والملك",
+    "english": "Here I am, O Allah, here I am; You have no partner; all praise, grace, and sovereignty belong to You",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم لا تحرمنا خير ما عندك بشر ما عندنا",
+    "english": "O Allah, do not withhold the good You possess because of the evil we carry",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم اغفر لنا ما قدمنا وما أخرنا وما أسررنا وما أعلنا",
+    "english": "O Allah, forgive us what we have sent forward and delayed, what we kept secret and proclaimed",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا آمنا بما أنزلت واتبعنا الرسول فاكتبنا مع الشاهدين",
+    "english": "Our Lord, we have believed in what You revealed and followed the Messenger, so register us among the witnesses",
+    "category": "general"
+  },
+  {
+    "arabic": "ربنا أتمم لنا نورنا واغفر لنا إنك على كل شيء قدير",
+    "english": "Our Lord, perfect for us our light and forgive us; indeed, You have power over all things",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم قني عذابك يوم تبعث عبادك",
+    "english": "O Allah, protect me from Your punishment on the Day You resurrect Your servants",
+    "category": "night"
+  },
+  {
+    "arabic": "الحمد لله الذي أطعمنا وسقانا وكفانا وآوانا",
+    "english": "Praise be to Allah Who fed us, gave us drink, sufficed us, and sheltered us",
+    "category": "night"
+  },
+  {
+    "arabic": "الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور",
+    "english": "Praise be to Allah Who gave us life after causing us to die, and to Him is the resurrection",
+    "category": "night"
+  },
+  {
+    "arabic": "اللهم إني أسألك صدق التوكل عليك وحسن الظن بك",
+    "english": "O Allah, I ask You for true reliance upon You and good thoughts of You",
+    "category": "general"
+  },
+  {
+    "arabic": "اللهم ارزقنا توبة نصوحًا قبل الموت",
+    "english": "O Allah, grant us sincere repentance before death",
+    "category": "general"
+  }
+]

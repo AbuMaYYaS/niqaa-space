@@ -1,4 +1,13 @@
+import AppKit
+import Darwin
 import Foundation
+
+struct MemoryUsage: Sendable {
+    let totalBytes: UInt64
+    let usedBytes: UInt64
+    let freeBytes: UInt64
+    let percentUsed: Int
+}
 
 enum CategoryID: String, CaseIterable, Identifiable, Codable, Sendable {
     case userCaches
@@ -11,8 +20,11 @@ enum CategoryID: String, CaseIterable, Identifiable, Codable, Sendable {
     case otherBrowsers
     case crashReports
     case xcodeDerived
+    case simulatorCache
     case developerCaches
     case packageManagerCaches
+    case dockerCache
+    case creativeCache
     case mobileBackups
     case mailDownloads
     case trash
@@ -231,6 +243,18 @@ struct CleanerCategory: Identifiable, Sendable {
                 blockedProcessNames: ["Xcode"]
             ),
             CleanerCategory(
+                id: .simulatorCache,
+                titleKey: "category.simulatorCache.title",
+                subtitleKey: "category.simulatorCache.subtitle",
+                roots: [
+                    library.appendingPathComponent("Developer/CoreSimulator/Caches", isDirectory: true)
+                ],
+                defaultSelected: false,
+                action: .trashContents,
+                safety: .review,
+                blockedProcessNames: ["Simulator", "Xcode"]
+            ),
+            CleanerCategory(
                 id: .developerCaches,
                 titleKey: "category.developerCaches.title",
                 subtitleKey: "category.developerCaches.subtitle",
@@ -266,6 +290,35 @@ struct CleanerCategory: Identifiable, Sendable {
                 defaultSelected: false,
                 action: .trashContents,
                 safety: .review
+            ),
+            CleanerCategory(
+                id: .dockerCache,
+                titleKey: "category.dockerCache.title",
+                subtitleKey: "category.dockerCache.subtitle",
+                roots: [
+                    home.appendingPathComponent(".docker/buildx/activity", isDirectory: true),
+                    home.appendingPathComponent(".docker/cache", isDirectory: true),
+                    library.appendingPathComponent("Containers/com.docker.docker/Data/log", isDirectory: true),
+                    home.appendingPathComponent(".orbstack/cache", isDirectory: true)
+                ],
+                defaultSelected: false,
+                action: .trashContents,
+                safety: .review,
+                blockedProcessNames: ["Docker", "OrbStack"]
+            ),
+            CleanerCategory(
+                id: .creativeCache,
+                titleKey: "category.creativeCache.title",
+                subtitleKey: "category.creativeCache.subtitle",
+                roots: [
+                    library.appendingPathComponent("Caches/Adobe", isDirectory: true),
+                    library.appendingPathComponent("Application Support/Adobe/Common/Media Cache Files", isDirectory: true),
+                    library.appendingPathComponent("Caches/com.figma.Desktop", isDirectory: true)
+                ],
+                defaultSelected: false,
+                action: .trashContents,
+                safety: .review,
+                blockedProcessNames: ["Adobe Photoshop", "Adobe Illustrator", "Adobe Premiere Pro", "Figma"]
             ),
             CleanerCategory(
                 id: .mobileBackups,
@@ -345,6 +398,16 @@ struct PreviewItem: Identifiable, Sendable {
     var id: String { url.path }
 }
 
+struct LargeFileItem: Identifiable, Sendable {
+    let url: URL
+    let name: String
+    let bytes: Int64
+    let path: String
+    let modifiedDate: Date?
+
+    var id: String { url.path }
+}
+
 struct CleanSummary: Sendable {
     var bytesFreed: Int64 = 0
     var bytesMovedToTrash: Int64 = 0
@@ -365,8 +428,38 @@ final class CleanerEngine: @unchecked Sendable {
         .totalFileAllocatedSizeKey
     ]
 
+    private final class LockedResults: @unchecked Sendable {
+        private var items: [CategoryScanResult?]
+        private let lock = NSLock()
+
+        init(count: Int) {
+            self.items = [CategoryScanResult?](repeating: nil, count: count)
+        }
+
+        func set(_ item: CategoryScanResult, at index: Int) {
+            lock.lock()
+            items[index] = item
+            lock.unlock()
+        }
+
+        func collected() -> [CategoryScanResult] {
+            lock.lock()
+            defer { lock.unlock() }
+            return items.compactMap { $0 }
+        }
+    }
+
     func scanAll(excludedPaths: Set<String> = []) -> [CategoryScanResult] {
-        CleanerCategory.all.map { scan(category: $0, excludedPaths: excludedPaths) }
+        let categories = CleanerCategory.all
+        let container = LockedResults(count: categories.count)
+
+        DispatchQueue.concurrentPerform(iterations: categories.count) { index in
+            let category = categories[index]
+            let res = self.scan(category: category, excludedPaths: excludedPaths)
+            container.set(res, at: index)
+        }
+
+        return container.collected()
     }
 
     func previewItems(
@@ -386,6 +479,73 @@ final class CleanerEngine: @unchecked Sendable {
             .sorted { $0.bytes > $1.bytes }
             .prefix(limit)
             .map { $0 }
+    }
+
+    private final class LockedList<T>: @unchecked Sendable {
+        private var elements: [T] = []
+        private let lock = NSLock()
+
+        func append(contentsOf items: [T]) {
+            lock.lock()
+            elements.append(contentsOf: items)
+            lock.unlock()
+        }
+
+        func values() -> [T] {
+            lock.lock()
+            defer { lock.unlock() }
+            return elements
+        }
+    }
+
+    func scanLargeFiles(minSizeBytes: Int64 = 100 * 1024 * 1024, limit: Int = 40) -> [LargeFileItem] {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let searchDirectories = [
+            home.appendingPathComponent("Downloads", isDirectory: true),
+            home.appendingPathComponent("Desktop", isDirectory: true),
+            home.appendingPathComponent("Documents", isDirectory: true),
+            home.appendingPathComponent("Movies", isDirectory: true)
+        ]
+
+        let container = LockedList<LargeFileItem>()
+
+        DispatchQueue.concurrentPerform(iterations: searchDirectories.count) { index in
+            let dir = searchDirectories[index]
+            let fm = FileManager.default
+            guard fm.fileExists(atPath: dir.path) else { return }
+
+            guard let enumerator = fm.enumerator(
+                at: dir,
+                includingPropertiesForKeys: [.fileSizeKey, .fileAllocatedSizeKey, .totalFileAllocatedSizeKey, .contentModificationDateKey, .isRegularFileKey],
+                options: [.skipsPackageDescendants]
+            ) else { return }
+
+            var localItems: [LargeFileItem] = []
+
+            for case let fileURL as URL in enumerator {
+                guard let values = try? fileURL.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey, .fileAllocatedSizeKey, .totalFileAllocatedSizeKey, .contentModificationDateKey]) else {
+                    continue
+                }
+
+                guard values.isRegularFile == true else { continue }
+                let size = Int64(values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? values.fileSize ?? 0)
+                if size >= minSizeBytes {
+                    localItems.append(
+                        LargeFileItem(
+                            url: fileURL,
+                            name: fileURL.lastPathComponent,
+                            bytes: size,
+                            path: fileURL.path,
+                            modifiedDate: values.contentModificationDate
+                        )
+                    )
+                }
+            }
+
+            container.append(contentsOf: localItems)
+        }
+
+        return container.values().sorted { $0.bytes > $1.bytes }.prefix(limit).map { $0 }
     }
 
     func clean(
@@ -683,24 +843,17 @@ final class CleanerEngine: @unchecked Sendable {
     }
 
     private func runningAppNames(for category: CleanerCategory) -> [String] {
-        category.blockedProcessNames.filter { processName in
-            isProcessRunning(named: processName)
-        }
-    }
+        guard !category.blockedProcessNames.isEmpty else { return [] }
+        let running = NSWorkspace.shared.runningApplications
+        let runningNames = Set(running.compactMap { $0.localizedName?.lowercased() })
+        let runningExecutables = Set(running.compactMap { $0.executableURL?.deletingPathExtension().lastPathComponent.lowercased() })
 
-    private func isProcessRunning(named processName: String) -> Bool {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
-        process.arguments = ["-x", processName]
-        process.standardOutput = Pipe()
-        process.standardError = Pipe()
-
-        do {
-            try process.run()
-            process.waitUntilExit()
-            return process.terminationStatus == 0
-        } catch {
-            return false
+        return category.blockedProcessNames.filter { target in
+            let lower = target.lowercased()
+            if runningNames.contains(lower) || runningExecutables.contains(lower) {
+                return true
+            }
+            return runningNames.contains { $0.contains(lower) } || runningExecutables.contains { $0.contains(lower) }
         }
     }
 
@@ -785,6 +938,41 @@ final class CleanerEngine: @unchecked Sendable {
         value
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "\"", with: "\\\"")
+    }
+
+    func memoryUsage() -> MemoryUsage {
+        var stats = vm_statistics64()
+        var count = mach_msg_type_number_t(MemoryLayout<vm_statistics64_data_t>.size / MemoryLayout<integer_t>.size)
+        let hostPort = mach_host_self()
+        let kerr = withUnsafeMutablePointer(to: &stats) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                host_statistics64(hostPort, HOST_VM_INFO64, $0, &count)
+            }
+        }
+        let total = ProcessInfo.processInfo.physicalMemory
+        guard kerr == KERN_SUCCESS else {
+            return MemoryUsage(totalBytes: total, usedBytes: total / 2, freeBytes: total / 2, percentUsed: 50)
+        }
+        let pageSize = UInt64(getpagesize())
+        let active = UInt64(stats.active_count) * pageSize
+        let wired = UInt64(stats.wire_count) * pageSize
+        let compressed = UInt64(stats.compressor_page_count) * pageSize
+        let used = active + wired + compressed
+        let free = total > used ? total - used : 0
+        let percent = Int((Double(used) / Double(total)) * 100)
+        return MemoryUsage(totalBytes: total, usedBytes: used, freeBytes: free, percentUsed: min(max(percent, 0), 100))
+    }
+
+    func purgeMemory() -> Bool {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/sbin/purge")
+        do {
+            try process.run()
+            process.waitUntilExit()
+            return process.terminationStatus == 0
+        } catch {
+            return false
+        }
     }
 }
 
