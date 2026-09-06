@@ -357,17 +357,24 @@ body[dir="ltr"] {
   border-radius: 3px;
   transition: width 0.3s ease;
 }
-.btn-ram {
-  background: rgba(10, 132, 255, 0.2);
-  color: var(--accent-blue);
-  border: 1px solid rgba(10, 132, 255, 0.3);
-  border-radius: 4px;
-  padding: 3px 8px;
-  font-size: 10.5px;
-  cursor: pointer;
+.ram-details {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-family: monospace;
 }
-.btn-ram:hover {
-  background: rgba(10, 132, 255, 0.3);
+.icon-refresh-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  line-height: 1;
+}
+.icon-refresh-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 /* Quick Actions Bar */

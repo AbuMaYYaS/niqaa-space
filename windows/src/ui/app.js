@@ -287,23 +287,22 @@ async function performClean() {
   }
 }
 
-// RAM Optimizer
+// RAM Live Monitor
 async function refreshRAM() {
   if (!window.api) return;
   const ram = await window.api.getRAM();
-  document.getElementById('ram-usage-text').textContent = `${ram.percentUsed}% مستخدم (${formatBytes(ram.used)} / ${formatBytes(ram.total)})`;
-  document.getElementById('ram-progress').style.width = `${ram.percentUsed}%`;
-}
-
-async function optimizeRAM() {
-  const btn = document.getElementById('btn-optimize-ram');
-  btn.textContent = 'جاري التحرير...';
-  if (window.api) {
-    await window.api.optimizeRAM();
-    setTimeout(async () => {
-      await refreshRAM();
-      btn.textContent = t('ramFree');
-    }, 600);
+  const usageEl = document.getElementById('ram-usage-text');
+  const detailsEl = document.getElementById('ram-details-text');
+  const progressEl = document.getElementById('ram-progress');
+  if (usageEl) usageEl.textContent = `${ram.percentUsed}%`;
+  if (detailsEl) detailsEl.textContent = `${formatBytes(ram.used)} / ${formatBytes(ram.total)}`;
+  if (progressEl) {
+    progressEl.style.width = `${ram.percentUsed}%`;
+    if (ram.percentUsed > 85) {
+      progressEl.style.background = 'var(--accent-orange, #ff9f0a)';
+    } else {
+      progressEl.style.background = 'var(--accent-blue, #0a84ff)';
+    }
   }
 }
 
@@ -437,8 +436,11 @@ function setupEvents() {
     renderCategories();
   });
 
-  // RAM
-  document.getElementById('btn-optimize-ram').addEventListener('click', optimizeRAM);
+  // RAM Refresh
+  const refreshRamBtn = document.getElementById('btn-refresh-ram');
+  if (refreshRamBtn) {
+    refreshRamBtn.addEventListener('click', refreshRAM);
+  }
 
   // Large files refresh
   document.getElementById('btn-scan-large-files').addEventListener('click', loadLargeFiles);

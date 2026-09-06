@@ -107,17 +107,18 @@
           </div>
         </div>
 
-        <!-- RAM Quick Optimizer -->
+        <!-- RAM Live Monitor -->
         <div class="ram-strip">
           <div class="ram-info">
             <span class="ram-icon">⚡</span>
-            <span class="ram-title" data-i18n="ramOptimizer">تحرير الذاكرة العشوائية</span>
-            <span id="ram-usage-text" class="ram-usage">--% مستخدم</span>
+            <span class="ram-title" data-i18n="ramOptimizer">مراقب الذاكرة</span>
+            <span id="ram-usage-text" class="ram-usage">--%</span>
           </div>
           <div class="ram-bar-wrap">
             <div id="ram-progress" class="ram-progress" style="width: 45%;"></div>
           </div>
-          <button id="btn-optimize-ram" class="btn-sm btn-ram" data-i18n="ramFree">تحرير الرام</button>
+          <span id="ram-details-text" class="ram-details">-- / --</span>
+          <button id="btn-refresh-ram" class="icon-refresh-btn" title="Refresh">↻</button>
         </div>
 
         <!-- Controls Bar -->

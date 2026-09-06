@@ -74,7 +74,6 @@ final class CleanerViewModel: ObservableObject {
     @Published var nextPrayerTime: Date?
     @Published var nextPrayerRemaining: String = ""
     @Published var memoryUsage: MemoryUsage?
-    @Published var isPurgingMemory = false
     @Published var notificationStatusKey = "notificationStatus.unknown"
     @Published var launchAtLoginEnabled = false
     @Published var autoScanAtLaunch = false
@@ -306,19 +305,6 @@ final class CleanerViewModel: ObservableObject {
 
     func refreshMemory() {
         memoryUsage = engine.memoryUsage()
-    }
-
-    func purgeRAM() {
-        isPurgingMemory = true
-        let engine = engine
-        Task.detached(priority: .userInitiated) {
-            _ = engine.purgeMemory()
-            let nextMem = engine.memoryUsage()
-            await MainActor.run {
-                self.memoryUsage = nextMem
-                self.isPurgingMemory = false
-            }
-        }
     }
 
     func setPrayerTimesEnabled(_ enabled: Bool) {
@@ -788,30 +774,35 @@ struct CleanerPanel: View {
 
     private var ramStrip: some View {
         HStack(spacing: 8) {
-            Image(systemName: "bolt.fill")
+            Image(systemName: "memorychip")
                 .foregroundStyle(.blue)
                 .font(.caption)
             Text(viewModel.text("ramOptimizer"))
                 .font(.caption.weight(.medium))
             if let ram = viewModel.memoryUsage {
                 Text("\(ram.percentUsed)%")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(ram.percentUsed > 85 ? .orange : .primary)
                 ProgressView(value: Double(ram.percentUsed), total: 100)
                     .progressViewStyle(.linear)
-                    .tint(.blue)
-                    .frame(maxWidth: 60)
+                    .tint(ram.percentUsed > 85 ? .orange : .blue)
+                    .frame(maxWidth: 55)
+                Spacer()
+                Text("\(ByteFormat.string(Int64(ram.usedBytes))) / \(ByteFormat.string(Int64(ram.totalBytes)))")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(.secondary)
+            } else {
+                Spacer()
             }
-            Spacer()
             Button {
-                viewModel.purgeRAM()
+                viewModel.refreshMemory()
             } label: {
-                Text(viewModel.isPurgingMemory ? "..." : viewModel.text("ramFree"))
-                    .font(.caption2)
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 9.5))
             }
-            .buttonStyle(.bordered)
-            .controlSize(.mini)
-            .disabled(viewModel.isPurgingMemory)
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .help(viewModel.text("refresh"))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 6)

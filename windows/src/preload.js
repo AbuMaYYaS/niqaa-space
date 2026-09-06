@@ -7,7 +7,6 @@ contextBridge.exposeInMainWorld('api', {
   getLargeFiles: () => ipcRenderer.invoke('cleaner:largeFiles'),
   getDiskSpace: () => ipcRenderer.invoke('cleaner:diskSpace'),
   getRAM: () => ipcRenderer.invoke('cleaner:getRAM'),
-  optimizeRAM: () => ipcRenderer.invoke('cleaner:optimizeRAM'),
   revealInFolder: (filePath) => ipcRenderer.invoke('shell:reveal', filePath),
   openRecycleBin: () => ipcRenderer.invoke('shell:openRecycleBin'),
   copyToClipboard: (text) => ipcRenderer.invoke('clipboard:write', text),

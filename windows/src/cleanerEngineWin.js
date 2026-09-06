@@ -493,13 +493,6 @@ class CleanerEngineWin {
       percentUsed: Math.round((used / total) * 100)
     };
   }
-
-  optimizeRAM() {
-    if (global.gc) {
-      global.gc();
-    }
-    return this.getRAMUsage();
-  }
 }
 
 module.exports = CleanerEngineWin;

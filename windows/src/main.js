@@ -241,10 +241,6 @@ ipcMain.handle('cleaner:getRAM', async () => {
   return engine.getRAMUsage();
 });
 
-ipcMain.handle('cleaner:optimizeRAM', async () => {
-  return engine.optimizeRAM();
-});
-
 ipcMain.handle('prayer:getTimes', async (event, cityId) => {
   return prayerEngine.getNextPrayer(cityId || currentPrefs.prayerCity);
 });

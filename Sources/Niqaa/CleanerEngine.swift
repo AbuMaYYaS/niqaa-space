@@ -962,18 +962,6 @@ final class CleanerEngine: @unchecked Sendable {
         let percent = Int((Double(used) / Double(total)) * 100)
         return MemoryUsage(totalBytes: total, usedBytes: used, freeBytes: free, percentUsed: min(max(percent, 0), 100))
     }
-
-    func purgeMemory() -> Bool {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/sbin/purge")
-        do {
-            try process.run()
-            process.waitUntilExit()
-            return process.terminationStatus == 0
-        } catch {
-            return false
-        }
-    }
 }
 
 enum ByteFormat {

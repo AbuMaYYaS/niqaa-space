@@ -17,7 +17,7 @@ X: [iMl7x](https://x.com/iMl7x)
 - **دعم كامل ومطابق لنظامي macOS و Windows**: واجهة أصلية وخفيفة تعمل من شريط القوائم (Menu Bar) في الماك، وصينية النظام (System Tray) في الويندوز.
 - **محرك فحص متوازٍ فائق السرعة (Parallel Engine)**: فحص متزامن عبر نوى المعالج يراجع مئات الآلاف من الملفات والمواقع التخزينية في ثوانٍ معدودة.
 - **فاحص الملفات الكبيرة الآمن 100% (Safe Large Files Inspector)**: كشف الملفات الأكبر من 100MB في مجلدات المستخدم مع زر معاينة "عرض في المجلد" بدون أي حذف تلقائي لحماية بياناتك.
-- **مراقب ومحرر الذاكرة الحية (RAM Optimizer)**: قراءة فورية لاستهلاك الذاكرة، مع خيار لتحرير الذاكرة غير النشطة بنقرة واحدة لتسريع استجابة النظام.
+- **مراقب الذاكرة الحية (Live RAM Monitor)**: قراءة فورية ودقيقة لنسبة استهلاك الذاكرة العشوائية (المستخدم والمتبقي) لمتابعة أداء وصحة جهازك لحظة بلحظة وبكل شفافية.
 - **تنبيه ذكي لانخفاض المساحة**: مراقبة استباقية وتنبيه هادئ عند انخفاض مساحة القرص عن 15GB لتفادي تعليق الجهاز.
 - **عرض المساحة الحرة لحظياً**: إظهار المساحة المتوفرة في شريط النظام بجانب الأيقونة لتكون على اطلاع دائم.
 - **اختصار كيبورد عام وسريع**: `Cmd+Shift+N` (ماك) و `Ctrl+Shift+N` (ويندوز) لفتح اللوحة فوراً من أي مكان.
@@ -105,7 +105,7 @@ Developer: **Majed Alsaadi** ([@iMl7x](https://x.com/iMl7x))
 - **100% Native Parity (macOS & Windows)**: Complete feature and design alignment across platforms—runs unobtrusively from the macOS Menu Bar and Windows System Tray.
 - **High-Performance Parallel Engine**: Asynchronously scans caches, temporary locations, and developer leftovers across CPU cores in seconds.
 - **Safe Large Files Inspector (Zero-Risk)**: Quickly finds files >100MB across user directories with a read-only "Show in Finder / Explorer" button (no auto-deletion).
-- **Live Memory / RAM Optimizer**: Real-time RAM usage monitoring with a safe one-click inactive memory purge to restore system responsiveness.
+- **Live Memory / RAM Monitor**: Real-time transparent RAM usage monitoring (used, total, percentage) with one-click refresh to track system performance.
 - **Smart Low Disk Space Warning**: Gentle, proactive notifications when available disk space drops below 15GB.
 - **Live Free Space in Status Bar**: Real-time free disk space displayed directly next to the app icon in the menu bar and system tray.
 - **Global Hotkey**: Instant toggling anywhere via `Cmd + Shift + N` (macOS) or `Ctrl + Shift + N` (Windows).
