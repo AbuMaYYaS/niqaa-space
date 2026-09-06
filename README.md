@@ -91,43 +91,43 @@ X: [iMl7x](https://x.com/iMl7x)
 
 ## English
 
-**Niqaa** is a lightweight macOS menu bar utility for reviewing and safely cleaning reclaimable space. It supports Arabic and English, includes optional dhikr reminders, and is designed to be transparent about what it can access and what it changes.
+**Niqaa** is a lightweight, safe menu bar and taskbar cleaner designed for macOS and Windows. It helps you review and clean caches, temporary files, and app leftovers safely and transparently. It is fully bilingual (Arabic and English), includes an interactive Dhikr companion, and clearly distinguishes between **Discovered** and **Actually saved** disk space.
 
-Arabic name: **نقاء**
-Meaning: purity, cleanliness, and clarity.
+Arabic name: **نقاء** (Purity, cleanliness, clarity)  
+English name: **Niqaa**  
+Developer: **Majed Alsaadi** ([@iMl7x](https://x.com/iMl7x))
 
 ### What It Does
 
-- Scans real local cache and temporary-file locations.
-- Shows discovered reclaimable space before cleanup.
-- Separates **Discovered** space from **Actually saved** space.
-- Lets the user choose between **Move to Trash** and **Delete permanently**.
-- Uses **Move to Trash** as the default cleanup mode where macOS allows it.
-- Records cleanup history with before/after disk-space details.
-- Shows a preview of large cleanup candidates before action.
-- Blocks browser/Xcode/Mail cleanup while those apps are running.
-- Supports an exclusion list for files or folders that must never be touched.
-- Includes optional macOS dhikr notifications and an in-app dhikr ticker.
-- Uses **Thmanyah Serif Display Medium** for the dhikr ticker when it is bundled in the app or installed on the user's Mac, with a system-font fallback when unavailable.
+- **Blazing Fast Parallel Scanning**: Scans caches and temporary locations asynchronously across CPU cores in seconds.
+- **100% Safe Large Files Inspector**: Scans user folders (Downloads, Desktop, Documents, Videos) for files >100MB with a read-only "Show in Finder / Explorer" button (no auto-deletion).
+- **RAM / Memory Optimizer**: Real-time memory usage monitor with a one-click safe inactive memory purge.
+- **Smart Low Disk Space Alert**: Automatic, unobtrusive notification when available disk space drops below 15GB.
+- **System Tray & Menu Bar Live Space**: Displays real-time free disk space directly in the menu bar (macOS) and system tray (Windows).
+- **Global Hotkey**: Toggle the app popover instantly from anywhere using `⌘ + ⇧ + N` (macOS) or `Ctrl + Shift + N` (Windows).
+- **Expanded Dhikr Companion (170+ Du'as)**: Authentic Arabic and English adhkar with one-click tap-to-copy, manual next/previous navigation, and smart time-of-day scheduling (Morning, Evening, Night).
+- **Silent Notifications**: Clean, quiet banners without sound by default, with an optional sound toggle in settings.
+- **Official Windows Edition**: 100% matched design, functionality, and native Windows cleaner engine located in `windows/`.
+- **Safety First**: Running browsers and active apps are automatically protected from cleanup. Move to Trash is preferred over permanent deletion.
 
 ### Cleanup Categories
 
-Niqaa currently reviews these categories:
+Niqaa currently reviews and cleans these categories:
 
-- User caches
-- Temporary files
-- User logs
-- App Store cache
-- Safari, Chrome, Edge, Arc, Brave, and Firefox cache locations
-- Crash reports
-- Xcode DerivedData and module cache
-- Developer caches including npm, pnpm, Yarn, SwiftPM, CocoaPods, Gradle, Rust, Composer, and pip
-- Homebrew package-manager caches
+- User caches & temporary files
+- User and diagnostic logs
+- App Store & Windows Store caches
+- Safari, Chrome, Edge, Arc, Brave, and Firefox caches (with running process detection)
+- Crash reports & crash dumps
+- Developer caches (Xcode DerivedData, npm, pnpm, Yarn, SwiftPM, CocoaPods, Gradle, Rust, Composer, pip, nuget)
+- Container & VM caches (Docker buildx, OrbStack, iOS Simulators)
+- Creative tools (Adobe Media Cache, Figma desktop cache)
+- System package managers (Homebrew, winget)
 - iPhone local backups and iOS update files
-- Mail downloads
-- User Trash
-- Installer leftovers such as `.dmg`, `.pkg`, `.mpkg`, and `.ipsw`
-- macOS update leftovers in `/Library/Updates`
+- Mail attachments and downloads
+- User Trash / Recycle Bin
+- Installer leftovers (`.dmg`, `.pkg`, `.mpkg`, `.iso`, `.exe`, `.msi`)
+- System update leftovers (macOS `/Library/Updates` and Windows `SoftwareDistribution\Download`)
 
 ### Safety Model
 
@@ -156,25 +156,29 @@ The app may access local files only to scan and clean selected categories. It ca
 
 For a public App Store version, the system-update/admin path should be removed or converted to review-only because Mac App Store apps are expected to use sandboxed access.
 
-### Build
+### Build & Run
 
+#### macOS:
 ```bash
 ./Scripts/build_app.sh
 ```
-
 Outputs:
-
 - `dist/Niqaa.app`
 - `dist/Niqaa-macOS.zip`
 - `dist/Niqaa.dmg`
 
-Private font files can be placed locally in `LocalAssets/Fonts` before building. This directory is ignored by Git and is not committed to the repository.
-
-### Run From Source
-
+#### Windows:
 ```bash
-./Scripts/run_dev.sh
+cd windows
+npm install
+npm start
 ```
+To package the portable distribution:
+```bash
+./windows/build_windows.sh
+```
+Output:
+- `dist/windows/Niqaa-Windows-Portable.zip`
 
 ### Developer ID Notarization
 
